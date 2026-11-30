@@ -22,7 +22,7 @@ export default function LoadingScreen({ done }) {
         <span />
       </div>
       <p className="loading-title">MicroWorld</p>
-      <p className="loading-text">{slow ? 'Still preparing the specimen… this device may be slow.' : 'Preparing the specimen…'}</p>
+      <p className="loading-text">{slow ? 'Still preparing the lab… this device may be slow.' : 'Preparing the lab…'}</p>
     </div>
   )
 }

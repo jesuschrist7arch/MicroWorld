@@ -1,9 +1,9 @@
 import { Grid, Sparkles } from '@react-three/drei'
-import { useStore } from '../state/store.js'
+import { useStore } from '../../state/store.js'
 
-// The surroundings: a graticule (measuring grid) below the specimen
+// The microscopic surroundings: a graticule (measuring grid) below the specimen
 // and faint drifting particles suspended in the fluid.
-export default function LabEnvironment() {
+export default function MicroEnvironment() {
   const low = useStore((s) => s.quality === 'low')
 
   return (

@@ -7,6 +7,10 @@ import ScaleBar from './ui/ScaleBar.jsx'
 import Toast from './ui/Toast.jsx'
 import Hint from './ui/Hint.jsx'
 import SelectionCard from './ui/SelectionCard.jsx'
+import Joystick from './ui/Joystick.jsx'
+import InteractPrompt from './ui/InteractPrompt.jsx'
+import LabHint from './ui/LabHint.jsx'
+import Fader from './ui/Fader.jsx'
 import LoadingScreen from './ui/LoadingScreen.jsx'
 import Fallback from './ui/Fallback.jsx'
 import ErrorBoundary from './ui/ErrorBoundary.jsx'
@@ -15,8 +19,11 @@ import ErrorBoundary from './ui/ErrorBoundary.jsx'
 // page and loading screen appear straight away while the heavier code downloads.
 const Scene = lazy(() => import('./scene/Scene.jsx'))
 
+const touch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
+
 export default function App() {
   const [webgl] = useState(hasWebGL)
+  const world = useStore((s) => s.world)
   const sceneReady = useStore((s) => s.sceneReady)
   const sceneFailed = useStore((s) => s.sceneFailed)
 
@@ -24,8 +31,8 @@ export default function App() {
   if (sceneFailed) return <Fallback reason="lost" />
 
   return (
-    <div className="app">
-      <main className="viewport" aria-label="3D microscopic environment">
+    <div className="app" data-world={world}>
+      <main className="viewport" aria-label="3D MicroWorld laboratory">
         <ErrorBoundary fallback={<Fallback reason="error" />}>
           <Suspense fallback={null}>
             <Scene />
@@ -35,11 +42,22 @@ export default function App() {
 
       {/* The interface floats above the 3D view. */}
       <TopBar />
+      {world === 'lab' ? (
+        <>
+          {touch && <Joystick />}
+          <LabHint />
+          <InteractPrompt />
+        </>
+      ) : (
+        <>
+          <ScaleBar />
+          <Hint />
+          <SelectionCard />
+        </>
+      )}
       <NavBar />
-      <ScaleBar />
-      <Hint />
-      <SelectionCard />
       <Toast />
+      <Fader />
       <LoadingScreen done={sceneReady} />
     </div>
   )

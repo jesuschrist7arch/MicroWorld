@@ -1,6 +1,7 @@
+import { useEffect } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Vector3 } from 'three'
-import { useStore } from '../state/store.js'
+import { useStore } from '../../state/store.js'
 
 const target = new Vector3()
 
@@ -8,6 +9,9 @@ const target = new Vector3()
 // camera is looking at, and share it with the HTML scale bar.
 export default function ScaleTracker() {
   const controls = useThree((s) => s.controls)
+
+  // Hide the scale bar when leaving the microscopic view.
+  useEffect(() => () => useStore.setState({ pxPerMicron: 0 }), [])
 
   useFrame(({ camera, size }) => {
     if (!controls?.getTarget) return

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useThree } from '@react-three/fiber'
 import { CameraControls } from '@react-three/drei'
 import { Vector3 } from 'three'
-import { useStore } from '../state/store.js'
+import { useStore } from '../../state/store.js'
 import { SPECIMEN_VIEWS } from './views.js'
 
 const CARD_SIDE_WIDTH = 384 // desktop side panel width + margin, in px (see .card in CSS)
@@ -15,6 +15,7 @@ const WIDE = 900 // px; matches the CSS breakpoint
 // and smooth animated moves when we call setLookAt(..., true).
 export default function CameraRig() {
   const controls = useRef()
+  const firstMove = useRef(true)
   const selectedId = useStore((s) => s.selectedId)
   const size = useThree((s) => s.size)
   const camera = useThree((s) => s.camera)
@@ -30,7 +31,10 @@ export default function CameraRig() {
     const aspect = size.width / size.height
     offset.multiplyScalar(Math.max(1, (selectedId ? 1.1 : 0.75) / aspect))
     const position = target.clone().add(offset)
-    c.setLookAt(position.x, position.y, position.z, target.x, target.y, target.z, true)
+    // Jump straight into place when the view opens; glide for every move after that.
+    const animate = !firstMove.current
+    firstMove.current = false
+    c.setLookAt(position.x, position.y, position.z, target.x, target.y, target.z, animate)
 
     // Slide the view so the selected organism sits in the space the info card leaves free:
     // to the left of the side panel on wide screens, above the bottom sheet on phones.
@@ -42,7 +46,7 @@ export default function CameraRig() {
       if (size.width >= WIDE) ox = (CARD_SIDE_WIDTH / 2) * unitsPerPx
       else oy = 0.2 * size.height * unitsPerPx // positive y raises the subject on screen
     }
-    c.setFocalOffset(ox, oy, 0, true)
+    c.setFocalOffset(ox, oy, 0, animate)
   }, [selectedId, size.width, size.height, camera])
 
   return (

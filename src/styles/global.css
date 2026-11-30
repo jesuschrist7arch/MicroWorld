@@ -145,7 +145,7 @@ button {
   height: calc(var(--nav-h) + var(--safe-bottom));
   padding: 0 6px var(--safe-bottom);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   background: linear-gradient(to top, rgba(3, 8, 11, 0.96), rgba(3, 8, 11, 0.78));
   border-top: 1px solid var(--line);
   -webkit-backdrop-filter: blur(12px);
@@ -158,21 +158,23 @@ button {
   align-items: center;
   justify-content: center;
   gap: 4px;
+  min-width: 0;
   min-height: 44px;
   border: 0;
   background: none;
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: 10.5px;
+  white-space: nowrap;
   font-weight: 500;
   cursor: pointer;
 }
 
-.nav-item[aria-current='page'] {
+.nav-item[aria-current='location'] {
   color: var(--accent);
 }
 
-.nav-item[aria-disabled='true'] {
-  opacity: 0.55;
+.nav-item[data-ready='false'] {
+  opacity: 0.6;
 }
 
 .nav-item:focus-visible {
@@ -206,8 +208,8 @@ button {
 .toast {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--nav-h) + var(--safe-bottom) + 16px);
-  transform: translate(-50%, 8px);
+  top: calc(var(--safe-top) + 74px);
+  transform: translate(-50%, -8px);
   max-width: calc(100% - 2 * var(--gutter));
   padding: 10px 16px;
   border-radius: 999px;
@@ -342,10 +344,10 @@ button {
     top: 20px;
   }
 
-  /* Navigation becomes a floating pill at the top centre. */
+  /* Navigation becomes a floating bar at the bottom centre, like a game hotbar. */
   .nav {
-    top: 18px;
-    bottom: auto;
+    top: auto;
+    bottom: 20px;
     left: 50%;
     right: auto;
     transform: translateX(-50%);
@@ -372,17 +374,20 @@ button {
     height: 18px;
   }
 
-  .nav-item[aria-current='page'] {
+  .nav-item[aria-current='location'] {
     background: var(--accent-soft);
   }
 
-  .nav-item:hover:not([aria-current='page']) {
+  .nav-item:hover:not([aria-current='location']) {
     color: var(--text);
   }
 
-  .scalebar,
+  .scalebar {
+    bottom: 92px;
+  }
+
   .toast {
-    bottom: 24px;
+    top: 24px;
   }
 }
 
@@ -597,14 +602,14 @@ button {
 
 @media (min-width: 900px) {
   .hint {
-    bottom: 36px;
+    bottom: 96px;
   }
 
   .card {
     left: auto;
     right: 24px;
     top: 92px;
-    bottom: 24px;
+    bottom: 92px;
     width: 360px;
     max-height: none;
     align-content: start;
@@ -621,5 +626,181 @@ button {
 
   .sci-name {
     font-size: 32px;
+  }
+}
+
+/* ---------- Back to lab ---------- */
+.back-button {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px 0 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* ---------- Lab: first-visit hint ---------- */
+.lab-hint {
+  position: absolute;
+  top: calc(var(--safe-top) + 70px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 2 * var(--gutter));
+  padding: 10px 16px;
+  border-radius: 14px;
+  text-align: center;
+  pointer-events: none;
+  animation: card-in 0.5s ease;
+}
+
+.lab-hint-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.lab-hint-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* ---------- Lab: joystick (touch screens) ---------- */
+.joystick-zone {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--nav-h) + var(--safe-bottom));
+  width: 46%;
+  height: 34%;
+  touch-action: none;
+  z-index: 5;
+}
+
+/* Resting position shows where the joystick lives; it jumps to your thumb on touch. */
+.joystick {
+  position: absolute;
+  left: 92px;
+  top: calc(100% - 110px);
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(160, 220, 215, 0.28);
+  background: rgba(8, 18, 22, 0.35);
+  display: grid;
+  place-items: center;
+  opacity: 0.55;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+.joystick[data-active='true'] {
+  opacity: 1;
+}
+
+.joystick-knob {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(95, 224, 204, 0.28);
+  border: 1.5px solid var(--accent);
+  box-shadow: 0 0 16px rgba(95, 224, 204, 0.35);
+}
+
+/* ---------- Lab: station prompt ---------- */
+.prompt {
+  position: absolute;
+  right: 12px;
+  bottom: calc(var(--nav-h) + var(--safe-bottom) + 14px);
+  max-width: min(320px, calc(50% - 4px));
+  padding: 12px;
+  border-radius: 18px;
+  display: grid;
+  gap: 10px;
+  z-index: 6;
+  animation: card-in 0.25s ease;
+}
+
+.prompt-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.prompt-detail {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.prompt-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1px solid var(--accent);
+  background: rgba(95, 224, 204, 0.18);
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.prompt-button[data-ready='false'] {
+  border-color: rgba(242, 195, 122, 0.5);
+  background: rgba(242, 195, 122, 0.1);
+  color: var(--warn);
+}
+
+.key-hint {
+  display: none;
+  font: 600 11px var(--font-ui);
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid currentColor;
+  opacity: 0.8;
+}
+
+@media (pointer: fine) {
+  .key-hint {
+    display: inline-block;
+  }
+}
+
+/* ---------- Fade between worlds ---------- */
+.fader {
+  position: absolute;
+  inset: 0;
+  background: #03070a;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+  z-index: 40;
+}
+
+.fader[data-on='true'] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (min-width: 900px) {
+  .prompt {
+    right: 50%;
+    transform: translateX(50%);
+    bottom: 96px;
+    max-width: 360px;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    animation: none;
+  }
+
+  .lab-hint {
+    top: 24px;
   }
 }

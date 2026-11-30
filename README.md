@@ -15,11 +15,24 @@ reproduce.
 |---|---|---|
 | 1 | Foundation and visual environment | ✅ |
 | 2 | First interactive organism: *Escherichia coli* | ✅ |
-| 3 | Information panels and microbe library | ⏳ |
-| 4 | Structure inspection | ⏳ |
-| 5 | Growth and reproduction (binary fission) | ⏳ |
-| 6 | Identification quiz | ⏳ |
-| 7 | Mobile optimisation and final testing | ⏳ |
+| 3 | Walkable MicroWorld lab with a third-person scientist | ✅ |
+| 4 | Microscope station (bright-field, dark-field, focus, objectives) | ⏳ |
+| 5 | More organisms, info panels with references, library, sound | ⏳ |
+| 6 | Structure inspection | ⏳ |
+| 7 | Growth and reproduction (binary fission) | ⏳ |
+| 8 | Discovery Wall: history of microbiology | ⏳ |
+| 9 | Identification quiz and discovery journal | ⏳ |
+| 10 | Mobile optimisation and final testing | ⏳ |
+
+## Controls
+
+| | Phone | Desktop |
+|---|---|---|
+| Walk | Left thumb, lower-left corner | WASD / arrow keys (Shift to run) |
+| Look | Drag with right thumb | Drag |
+| Zoom | Pinch | Scroll |
+| Use a station | Tap the button that appears | E or Enter |
+| Jump to a station | Bottom bar | Bottom bar |
 
 ## Stack
 
@@ -33,6 +46,7 @@ npm run dev
 ```
 
 `npm run build` creates the production site in `dist/`. `npm run lint` checks the code.
+`npm run test:e2e` runs the browser tests against the built site.
 
 ## Docs
 

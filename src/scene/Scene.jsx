@@ -2,16 +2,19 @@ import { useEffect, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
 import { useStore } from '../state/store.js'
-import Lighting from './Lighting.jsx'
-import LabEnvironment from './LabEnvironment.jsx'
-import CameraRig from './CameraRig.jsx'
-import ScaleTracker from './ScaleTracker.jsx'
-import Specimens from './Specimens.jsx'
+import LabWorld from './lab/LabWorld.jsx'
+import SpecimenWorld from './specimen/SpecimenWorld.jsx'
+import { player } from './lab/playerState.js'
 
-// Scene units are micrometres (µm): 1 unit in 3D space = 1 µm.
-// This keeps model sizes comparable and lets us draw a true scale bar.
+// Lets automated tests read the app's state. Harmless for visitors.
+window.__microworld = { store: useStore, player }
 
+// One WebGL canvas for the whole app. It shows one world at a time:
+// the walkable lab (metres) or the microscopic specimen view (micrometres).
+// Swapping the contents, rather than the canvas, avoids re-creating the
+// graphics context, which is slow and can fail on phones.
 export default function Scene() {
+  const world = useStore((s) => s.world)
   const setQuality = useStore((s) => s.setQuality)
   const setSceneFailed = useStore((s) => s.setSceneFailed)
   const select = useStore((s) => s.select)
@@ -20,16 +23,17 @@ export default function Scene() {
   return (
     <Canvas
       dpr={dpr}
-      camera={{ position: [0, 1.2, 9], fov: 40, near: 0.05, far: 120 }}
+      camera={{ position: [0, 1.6, 7], fov: 55, near: 0.05, far: 60 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => {
+        window.__microworld.gl = gl
         gl.domElement.addEventListener('webglcontextlost', (e) => {
           e.preventDefault()
           setSceneFailed()
         })
       }}
-      // A tap on empty space (not a drag) clears the selection.
-      onPointerMissed={() => select(null)}
+      // In the specimen view, a tap on empty space (not a drag) clears the selection.
+      onPointerMissed={() => world === 'specimen' && select(null)}
     >
       {/* Watches the frame rate and lowers quality if the device struggles. */}
       <PerformanceMonitor
@@ -38,12 +42,7 @@ export default function Scene() {
           setQuality('low')
         }}
       />
-      <fog attach="fog" args={['#07131a', 15, 44]} />
-      <Lighting />
-      <LabEnvironment />
-      <Specimens />
-      <CameraRig />
-      <ScaleTracker />
+      {world === 'lab' ? <LabWorld /> : <SpecimenWorld />}
       <ReadySignal />
     </Canvas>
   )

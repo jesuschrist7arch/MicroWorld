@@ -1,10 +1,10 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Float } from '@react-three/drei'
-import { useStore } from '../state/store.js'
-import EColi from '../organisms/EColi.jsx'
-import { ECOLI_SIZE } from '../organisms/dimensions.js'
-import { createRng } from '../organisms/geometry.js'
+import { useStore } from '../../state/store.js'
+import EColi from '../../organisms/EColi.jsx'
+import { ECOLI_SIZE } from '../../organisms/dimensions.js'
+import { createRng } from '../../organisms/geometry.js'
 
 export default function Specimens() {
   return (

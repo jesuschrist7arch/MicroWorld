@@ -106,3 +106,112 @@ On your iPhone, open the GitHub Pages link (see the README).
   cell swims and spread apart when it tumbles; the model doesn't show this.
 - Not yet tested on a physical iPhone, only in an emulated iPhone viewport.
   Please report anything that feels slow or hard to tap.
+
+---
+
+## Stage 3: The walkable MicroWorld laboratory
+
+### What was built
+- **A 14 × 12 m laboratory** you explore as a scientist character, seen from behind
+  (third person). It's built entirely from code: walls with a teal MicroWorld stripe,
+  tiled resin floor, ceiling light panels, black-topped lab benches, shelving, a fume
+  hood, glassware, an entrance with a Biosafety Level 1 door plaque, and an
+  illuminated **MICRO WORLD** sign facing the door.
+- **Six stations** placed around the room, each with a name plate and a glowing floor ring
+  that pulses when you're close enough to use it:
+  | Station | Where | Status |
+  |---|---|---|
+  | Specimen Station | Centre, on a branded floor ring | **Working:** opens the *E. coli* view |
+  | Microscope | Bench on the east wall | Stage 4 |
+  | Microbe Library | Terminal, north-west | Stage 5 |
+  | Incubator (growth) | North-east, set to 37 °C | Stage 7 |
+  | Discovery Wall (history) | West wall | Stage 8 |
+  | Identification Quiz | Terminal, south-east | Stage 9 |
+- **Controls**
+  - Phone: a floating joystick (put your left thumb down anywhere in the lower-left
+    corner), drag with your right thumb to look, pinch to zoom. Both thumbs work together.
+  - Desktop: WASD or arrow keys, Shift to run, drag to look, scroll to zoom, E to use a station.
+- **Camera:** follows smoothly, orbits around the character, and pulls in when a wall or
+  tall furniture gets in the way, so it never ends up inside a wall.
+- **Collisions:** walls and furniture block the scientist, who slides along them instead
+  of sticking.
+- **Station prompt:** walk up to a station and a "View specimen" / "Use microscope" button
+  appears. Unbuilt stations say which stage opens them.
+- **Quick travel:** the navigation bar now lists the six stations. Tapping one fades to
+  black and places you in front of it.
+- **The existing E. coli view is unchanged.** It now opens from the Specimen Station,
+  with a "Back to lab" button that returns you to where you stood.
+- **Automated tests** (`tests/`) run in a real browser at desktop and iPhone sizes
+  before every deploy. A failing test stops the deploy.
+
+### What changed from Stage 2, and why
+| Change | Why |
+|---|---|
+| The microscopic scene moved to `src/scene/specimen/` (same code) | The app now has two worlds at very different scales: metres in the lab, micrometres in the specimen view. Each world has its own folder |
+| One canvas shows one world at a time | Re-creating the WebGL canvas is slow and can fail on phones; swapping its contents is quick |
+| Navigation: 5 sections → 6 lab stations | Sections became places in the lab, plus the new Microscope and History. "Cell Structures" (Stage 6) will live inside the specimen view |
+| Navigation on desktop moved from the top to the bottom | Six items no longer fitted beside the logo at the top. The bottom works like a game hotbar |
+| Messages (toasts) moved to the top of the screen | They overlapped the station prompt |
+
+### Important files
+| File | Role |
+|---|---|
+| `src/scene/Scene.jsx` | The canvas; switches between `LabWorld` and `SpecimenWorld` |
+| `src/scene/lab/layout.js` | **Floor plan:** room size, station positions, collision boxes. Start here to move things |
+| `src/scene/lab/LabWorld.jsx` | Puts the lab together |
+| `src/scene/lab/Room.jsx` | Walls, floor, ceiling, sign, door, benches, shelves |
+| `src/scene/lab/stations/` | One component per station, plus floor markers and name plates |
+| `src/scene/lab/props/` | Reusable furniture: bench, microscope, glassware, shelves, fume hood |
+| `src/scene/lab/Scientist.jsx` | The character model |
+| `src/scene/lab/Player.jsx` | Movement, walk animation, "which station am I near?" |
+| `src/scene/lab/FollowCamera.jsx` | Third-person camera: orbit, zoom, wall avoidance |
+| `src/scene/lab/collision.js` | Collision maths (circle vs box, ray vs box) |
+| `src/scene/lab/textures.js` | Signs, labels, posters and floor tiles drawn with the canvas API |
+| `src/scene/lab/MergeStatic.jsx` | Merges furniture that never moves into a few meshes, for speed |
+| `src/input/controls.js` | Shared input state from the joystick and keyboard |
+| `src/ui/Joystick.jsx`, `InteractPrompt.jsx`, `Fader.jsx`, `LabHint.jsx` | Lab interface |
+| `src/data/stations.js` | Station names, actions and the stage that opens each |
+| `tests/` and `playwright.config.js` | Automated browser tests |
+
+### Concepts introduced
+- **Camera-relative movement:** pushing "forward" moves the character away from the camera,
+  whichever way the camera faces. The joystick's x/y is rotated by the camera's angle.
+- **Smoothing with `1 - exp(-dt × rate)`:** each frame, values move a fraction of the way to
+  their target. The result looks the same at 30 or 120 frames per second.
+- **Collision without a physics engine:** the character is a circle on the floor and furniture
+  is boxes. If the circle overlaps a box, it's pushed out the shortest way.
+- **Draw calls:** each separate mesh costs a CPU→GPU round trip per frame. Merging static
+  furniture cut the lab from about 240 draw calls to about 100.
+- **Canvas textures:** text and signs are drawn on an invisible 2D canvas and used as an
+  image on a 3D surface, so no image files are downloaded.
+
+### Performance (measured in a headless browser)
+| | Draw calls | Triangles |
+|---|---|---|
+| Lab | ~100 | ~75,000 |
+| Specimen view | ~45 | ~56,000 |
+- Main download unchanged (~75 KB compressed). The 3D code grew from ~279 KB to ~290 KB compressed.
+- No real-time shadows: soft shadow patches sit under furniture and the character instead.
+- No GPU memory growth after repeated trips between the lab and the specimen view.
+
+### How to test (on your iPhone)
+1. Open the site. You should be standing near the entrance, facing the MICRO WORLD sign.
+2. Put your left thumb in the lower-left corner and push up. The scientist walks forward.
+   Push further to walk faster.
+3. Drag with your right thumb to look around. Try walking and looking at the same time.
+4. Pinch to zoom the camera in and out.
+5. Walk into a wall or bench. You should slide along it, not pass through.
+6. Follow the dashed line to the glowing column. When the floor ring brightens, tap
+   **View specimen**.
+7. Check the E. coli view works as before, then tap **Back to lab**.
+8. Tap each item in the bottom bar to jump to that station. Unbuilt ones say when they open.
+
+### Limitations
+- **Not yet tested on a real iPhone.** Joystick feel, frame rate and text size need your check.
+- The camera doesn't turn by itself to follow the direction you walk. You turn it with
+  your right thumb. Some players prefer auto-turning, so tell me if you do.
+- The character has no face and a simple walk cycle. There's no idle animation beyond breathing.
+- Glass objects that were merged can draw in the wrong order from some angles, because
+  transparent objects are usually sorted one by one. It's subtle, but it's there.
+- No sound yet (planned for Stage 5).
+- The stations other than the Specimen Station are placeholders.

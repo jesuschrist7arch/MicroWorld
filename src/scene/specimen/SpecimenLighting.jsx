@@ -3,7 +3,7 @@ import { Environment, Lightformer } from '@react-three/drei'
 // Soft, cool laboratory lighting.
 // The <Environment> renders a few glowing panels into a reflection map once,
 // so glossy surfaces pick up believable highlights without loading an image file.
-export default function Lighting() {
+export default function SpecimenLighting() {
   return (
     <>
       <ambientLight intensity={0.35} color="#9fd8ff" />
