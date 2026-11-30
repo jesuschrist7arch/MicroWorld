@@ -1,32 +1,40 @@
-# microworld
+# MicroWorld
 
-A small 3D world built with React, Three.js and Vite.
+An interactive 3D microbiology lab in the browser. Explore microorganisms,
+inspect their structures, learn their scientific names and watch how they grow and
+reproduce.
+
+**Live site:** https://jesuschrist7arch.github.io/MicroWorld/
+
+> The 3D models are stylised educational representations. Colours and proportions
+> are not exact microscopy images.
+
+## Status
+
+| Stage | | |
+|---|---|---|
+| 1 | Foundation and visual environment | ✅ |
+| 2 | First interactive organism: *Escherichia coli* | ✅ |
+| 3 | Information panels and microbe library | ⏳ |
+| 4 | Structure inspection | ⏳ |
+| 5 | Growth and reproduction (binary fission) | ⏳ |
+| 6 | Identification quiz | ⏳ |
+| 7 | Mobile optimisation and final testing | ⏳ |
 
 ## Stack
 
-- [React](https://react.dev)
-- [Three.js](https://threejs.org) via [React Three Fiber](https://r3f.docs.pmnd.rs) and [drei](https://drei.docs.pmnd.rs)
-- [Vite](https://vite.dev)
+React · Three.js via React Three Fiber and drei · zustand · Vite
 
-## Getting started
+## Run locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Scripts
+`npm run build` creates the production site in `dist/`. `npm run lint` checks the code.
 
-- `npm run dev` — start the dev server
-- `npm run build` — build for production into `dist/`
-- `npm run preview` — preview the production build
-- `npm run lint` — lint with oxlint
+## Docs
 
-## Structure
-
-```
-src/
-  main.jsx   entry point
-  App.jsx    canvas, camera, lights, controls
-  World.jsx  scene contents
-```
+- [Architecture](docs/ARCHITECTURE.md): how the app is organised and why
+- [Development log](docs/DEVELOPMENT.md): what each stage built, how to test it, known limitations

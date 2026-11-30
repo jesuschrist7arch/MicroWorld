@@ -95,7 +95,7 @@ shows a readable message instead of a blank screen.
 | Stage | Delivers | Status |
 |---|---|---|
 | 1 | Foundation and visual environment | Done |
-| 2 | First interactive microorganism (*E. coli*) | In progress |
+| 2 | First interactive microorganism (*E. coli*) | Done |
 | 3 | Microbe information panels and library | Planned |
 | 4 | Structure inspection with labels | Planned |
 | 5 | Growth and reproduction (binary fission) | Planned |

@@ -5,6 +5,8 @@ import TopBar from './ui/TopBar.jsx'
 import NavBar from './ui/NavBar.jsx'
 import ScaleBar from './ui/ScaleBar.jsx'
 import Toast from './ui/Toast.jsx'
+import Hint from './ui/Hint.jsx'
+import SelectionCard from './ui/SelectionCard.jsx'
 import LoadingScreen from './ui/LoadingScreen.jsx'
 import Fallback from './ui/Fallback.jsx'
 import ErrorBoundary from './ui/ErrorBoundary.jsx'
@@ -35,6 +37,8 @@ export default function App() {
       <TopBar />
       <NavBar />
       <ScaleBar />
+      <Hint />
+      <SelectionCard />
       <Toast />
       <LoadingScreen done={sceneReady} />
     </div>

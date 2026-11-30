@@ -38,7 +38,7 @@ export default function Scene() {
           setQuality('low')
         }}
       />
-      <fog attach="fog" args={['#07131a', 12, 40]} />
+      <fog attach="fog" args={['#07131a', 15, 44]} />
       <Lighting />
       <LabEnvironment />
       <Specimens />

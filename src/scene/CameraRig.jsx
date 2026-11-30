@@ -1,7 +1,12 @@
 import { useEffect, useRef } from 'react'
+import { useThree } from '@react-three/fiber'
 import { CameraControls } from '@react-three/drei'
+import { Vector3 } from 'three'
 import { useStore } from '../state/store.js'
 import { SPECIMEN_VIEWS } from './views.js'
+
+const CARD_SIDE_WIDTH = 384 // desktop side panel width + margin, in px (see .card in CSS)
+const WIDE = 900 // px; matches the CSS breakpoint
 
 // Camera movement. CameraControls gives us:
 //   one finger / left mouse drag  -> rotate
@@ -11,18 +16,41 @@ import { SPECIMEN_VIEWS } from './views.js'
 export default function CameraRig() {
   const controls = useRef()
   const selectedId = useStore((s) => s.selectedId)
+  const size = useThree((s) => s.size)
+  const camera = useThree((s) => s.camera)
 
   useEffect(() => {
+    const c = controls.current
+    if (!c) return
     const view = (selectedId && SPECIMEN_VIEWS[selectedId]) || SPECIMEN_VIEWS.overview
-    controls.current?.setLookAt(...view.position, ...view.target, true)
-  }, [selectedId])
+    const target = new Vector3(...view.target)
+    const offset = new Vector3(...view.position).sub(target)
+
+    // Portrait screens see less sideways, so step back to keep the organism in frame.
+    const aspect = size.width / size.height
+    offset.multiplyScalar(Math.max(1, (selectedId ? 1.1 : 0.75) / aspect))
+    const position = target.clone().add(offset)
+    c.setLookAt(position.x, position.y, position.z, target.x, target.y, target.z, true)
+
+    // Slide the view so the selected organism sits in the space the info card leaves free:
+    // to the left of the side panel on wide screens, above the bottom sheet on phones.
+    let ox = 0
+    let oy = 0
+    if (selectedId) {
+      const visibleHeight = 2 * offset.length() * Math.tan((camera.fov * Math.PI) / 360)
+      const unitsPerPx = visibleHeight / size.height
+      if (size.width >= WIDE) ox = (CARD_SIDE_WIDTH / 2) * unitsPerPx
+      else oy = 0.2 * size.height * unitsPerPx // positive y raises the subject on screen
+    }
+    c.setFocalOffset(ox, oy, 0, true)
+  }, [selectedId, size.width, size.height, camera])
 
   return (
     <CameraControls
       ref={controls}
       makeDefault
       minDistance={1.6}
-      maxDistance={22}
+      maxDistance={24}
       smoothTime={0.45}
       draggingSmoothTime={0.12}
       maxPolarAngle={Math.PI * 0.8}
