@@ -215,3 +215,64 @@ On your iPhone, open the GitHub Pages link (see the README).
   transparent objects are usually sorted one by one. It's subtle, but it's there.
 - No sound yet (planned for Stage 5).
 - The stations other than the Specimen Station are placeholders.
+
+---
+
+## Stage 4: The microscope station
+
+### What was built
+- Walk to the microscope bench and tap **Use microscope** to look down the eyepiece.
+- **Six prepared slides**, one per organism:
+  | Slide | Preparation | What you see |
+  |---|---|---|
+  | *Escherichia coli* | Gram stain | Pink rods (Gram-negative) |
+  | *Staphylococcus aureus* | Gram stain | Purple grape-like clusters (Gram-positive) |
+  | *Saccharomyces cerevisiae* | Wet mount, unstained | Pale oval cells, some budding |
+  | *Paramecium caudatum* | Wet mount, live | Large swimming ciliates |
+  | *Chlamydomonas reinhardtii* | Wet mount, live | Green cells with two beating flagella |
+  | Bacteriophage T4 | Phage suspension | Nothing, because viruses are below the resolution limit |
+- **Four objective lenses** with the standard colour bands (4× red, 10× yellow, 40× blue,
+  100× white, oil immersion). Total magnification = objective × 10× eyepiece.
+- **Bright-field and dark-field** illumination, with a smooth switch between them.
+- **Coarse and fine focus** with a sharpness indicator. Each slide loads out of focus at a
+  random depth, so you have to find the focal plane yourself.
+- **Digital zoom** (1×, 2×, 4×), which enlarges the image without adding detail.
+- Drag to move the slide; the mouse wheel turns the fine focus.
+- A live readout of magnification, field of view and resolution, plus a true scale bar.
+- **Open 3D model** jumps from a slide to the organism's 3D model, with "Back to microscope".
+
+### The science behind the simulation
+The view isn't a picture. It's computed from real optics (`src/data/optics.js`):
+- **Field of view** = field number (18 mm) ÷ objective magnification: 4.5 mm at 4×,
+  1.8 mm at 10×, 450 µm at 40×, 180 µm at 100×.
+- **Resolution** = wavelength ÷ (2 × numerical aperture): about 2.75 µm at 4×, down to
+  about 0.22 µm with the 100× oil objective.
+- **Depth of field** shrinks with numerical aperture: focusing is easy at 4× and very
+  fiddly at 100×, as on a real microscope.
+- Objects smaller than the blur fade out. That's why bacteria are barely visible at 40×,
+  and why the T4 virus slide looks empty at every magnification.
+
+### Important files
+| File | Role |
+|---|---|
+| `src/scene/microscope/fieldShader.js` | GPU shader that draws the slide, pixel by pixel |
+| `src/scene/microscope/MicroscopeWorld.jsx` | Feeds the shader the optics, slide and stage position each frame |
+| `src/data/optics.js` | Objective lenses, field of view, resolution, defocus blur |
+| `src/data/slides.js` | The slides: preparation, stain colour, teaching note |
+| `src/ui/microscope/MicroscopePanel.jsx` | Controls |
+| `src/ui/microscope/EyepieceOverlay.jsx` | Readout and scale bar over the eyepiece |
+| `src/ui/microscope/layout.js` | Where the eyepiece sits; shared by the shader and the HTML |
+
+### Concepts introduced
+- **Fragment shaders:** a small program that runs on the GPU once for every pixel, in parallel.
+- **Signed distance functions:** each cell shape is a formula giving the distance to its
+  outline. Negative means inside. Blur is just how soft the edge is.
+- **Procedural generation with hashing:** the slide is split into a grid; a hash of each
+  square's coordinates decides whether it holds a cell, where, and at what angle.
+  The slide is endless and costs nothing to store.
+
+### Limitations
+- Real microscopes flip the image (move the slide right and the image moves left); this one doesn't.
+- Cells are simplified 2D shapes, not photographs.
+- Dark-field is offered for every slide; in practice it's mostly used for live, unstained samples.
+- No light-intensity or condenser controls.

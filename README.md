@@ -16,7 +16,7 @@ reproduce.
 | 1 | Foundation and visual environment | ✅ |
 | 2 | First interactive organism: *Escherichia coli* | ✅ |
 | 3 | Walkable MicroWorld lab with a third-person scientist | ✅ |
-| 4 | Microscope station (bright-field, dark-field, focus, objectives) | ⏳ |
+| 4 | Microscope station (bright-field, dark-field, focus, objectives) | ✅ |
 | 5 | More organisms, info panels with references, library, sound | ⏳ |
 | 6 | Structure inspection | ⏳ |
 | 7 | Growth and reproduction (binary fission) | ⏳ |

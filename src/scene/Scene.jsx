@@ -4,6 +4,7 @@ import { PerformanceMonitor } from '@react-three/drei'
 import { useStore } from '../state/store.js'
 import LabWorld from './lab/LabWorld.jsx'
 import SpecimenWorld from './specimen/SpecimenWorld.jsx'
+import MicroscopeWorld from './microscope/MicroscopeWorld.jsx'
 import { player } from './lab/playerState.js'
 
 // Lets automated tests read the app's state. Harmless for visitors.
@@ -42,7 +43,9 @@ export default function Scene() {
           setQuality('low')
         }}
       />
-      {world === 'lab' ? <LabWorld /> : <SpecimenWorld />}
+      {world === 'lab' && <LabWorld />}
+      {world === 'specimen' && <SpecimenWorld />}
+      {world === 'microscope' && <MicroscopeWorld />}
       <ReadySignal />
     </Canvas>
   )

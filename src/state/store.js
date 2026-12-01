@@ -2,13 +2,17 @@ import { create } from 'zustand'
 
 const FADE_MS = 380
 
+// Somewhere 12–40 µm above or below where the focus knob starts.
+const randomFocalPlane = () => (Math.random() < 0.5 ? -1 : 1) * (12 + Math.random() * 28)
+
 // One shared store for state that both the 3D scene and the HTML interface
 // need to read. Components subscribe to the slices they use, e.g.
 //   const world = useStore((s) => s.world)
 export const useStore = create((set, get) => ({
   // Which world is on screen:
   //   'lab'      — the walkable laboratory (1 unit = 1 metre)
-  //   'specimen' — the microscopic view of one organism (1 unit = 1 µm)
+  //   'specimen'   — the magnified 3D model of one organism (1 unit = 1 µm)
+  //   'microscope' — looking down the microscope's eyepiece
   world: 'lab',
   specimenId: 'ecoli',
 
@@ -24,8 +28,39 @@ export const useStore = create((set, get) => ({
     }, FADE_MS)
   },
 
-  enterSpecimen: (id) =>
-    get().travel(() => set({ world: 'specimen', specimenId: id, selectedId: null, hoveredId: null, nearStationId: null })),
+  // Microscope settings chosen in the interface. The slide's true focal plane is
+  // random each time a slide is loaded, so the user has to focus it themselves.
+  microscope: { slideId: 'ecoli-gram', objective: 0, dark: false, focus: 0, zoom: 1, focalPlane: 22 },
+  setMicroscope: (patch) => set((s) => ({ microscope: { ...s.microscope, ...patch } })),
+  loadSlide: (slideId) =>
+    set((s) => ({ microscope: { ...s.microscope, slideId, focalPlane: randomFocalPlane() } })),
+  enterMicroscope: (slideId) =>
+    get().travel(() =>
+      set((s) => ({
+        world: 'microscope',
+        nearStationId: null,
+        microscope: { ...s.microscope, slideId: slideId ?? s.microscope.slideId, focalPlane: randomFocalPlane() },
+      })),
+    ),
+
+  // Open an organism's 3D model. Remembers where you came from for the Back button.
+  enterSpecimen: (id) => {
+    const from = get().world === 'microscope' ? 'microscope' : 'lab'
+    get().travel(() =>
+      set({ world: 'specimen', specimenId: id, specimenReturn: from, selectedId: null, hoveredId: null, nearStationId: null }),
+    )
+  },
+  specimenReturn: 'lab',
+
+  // Back button: from the microscope to the lab, from a 3D model to wherever you came from.
+  goBack: () => {
+    const { world, specimenReturn } = get()
+    if (world === 'specimen' && specimenReturn === 'microscope') {
+      get().travel(() => set({ world: 'microscope', selectedId: null, hoveredId: null, pxPerMicron: 0 }))
+    } else {
+      get().goToStation(world === 'microscope' ? 'microscope' : 'specimen')
+    }
+  },
 
   // Return to the lab, standing in front of a station.
   goToStation: (stationId) =>

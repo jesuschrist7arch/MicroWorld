@@ -13,7 +13,7 @@ test.describe('lab', () => {
   test('quick travel reaches each station and shows its prompt', async ({ page }) => {
     await openLab(page)
     for (const [index, id, text] of [
-      [2, 'microscope', 'Stage 4'],
+      [2, 'microscope', 'Use microscope'],
       [3, 'library', 'Stage 5'],
       [4, 'incubator', 'Stage 7'],
       [5, 'history', 'Stage 8'],
@@ -29,10 +29,10 @@ test.describe('lab', () => {
 
   test('unbuilt stations explain when they open', async ({ page }) => {
     await openLab(page)
-    await page.locator('.nav-item:nth-child(2)').click()
+    await page.locator('.nav-item:nth-child(3)').click()
     await expect(page.locator('.prompt')).toBeVisible()
     await page.locator('.prompt-button').click()
-    await expect(page.locator('.toast')).toHaveText('Microscope opens in Stage 4')
+    await expect(page.locator('.toast')).toHaveText('Microbe Library opens in Stage 5')
     expect((await state(page)).world).toBe('lab')
   })
 

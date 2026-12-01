@@ -11,8 +11,10 @@ export default function InteractPrompt() {
 
   const activate = () => {
     if (!station || useStore.getState().fading) return
-    if (station.ready && station.id === 'specimen') useStore.getState().enterSpecimen('ecoli')
-    else useStore.getState().showToast(`${station.name} opens in Stage ${station.stage}`)
+    const store = useStore.getState()
+    if (!station.ready) return store.showToast(`${station.name} opens in Stage ${station.stage}`)
+    if (station.id === 'specimen') store.enterSpecimen(store.specimenId)
+    else if (station.id === 'microscope') store.enterMicroscope()
   }
 
   useEffect(() => {

@@ -11,6 +11,8 @@ import Joystick from './ui/Joystick.jsx'
 import InteractPrompt from './ui/InteractPrompt.jsx'
 import LabHint from './ui/LabHint.jsx'
 import Fader from './ui/Fader.jsx'
+import MicroscopePanel from './ui/microscope/MicroscopePanel.jsx'
+import EyepieceOverlay from './ui/microscope/EyepieceOverlay.jsx'
 import LoadingScreen from './ui/LoadingScreen.jsx'
 import Fallback from './ui/Fallback.jsx'
 import ErrorBoundary from './ui/ErrorBoundary.jsx'
@@ -42,17 +44,24 @@ export default function App() {
 
       {/* The interface floats above the 3D view. */}
       <TopBar />
-      {world === 'lab' ? (
+      {world === 'lab' && (
         <>
           {touch && <Joystick />}
           <LabHint />
           <InteractPrompt />
         </>
-      ) : (
+      )}
+      {world === 'specimen' && (
         <>
           <ScaleBar />
           <Hint />
           <SelectionCard />
+        </>
+      )}
+      {world === 'microscope' && (
+        <>
+          <EyepieceOverlay />
+          <MicroscopePanel />
         </>
       )}
       <NavBar />
