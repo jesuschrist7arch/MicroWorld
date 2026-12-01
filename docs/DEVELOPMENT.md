@@ -445,3 +445,45 @@ explains how to add public-domain portraits with their credit and licence.
 - No portraits yet (see above).
 - The timeline stops in 1931. Later milestones, such as DNA's structure, the first genome
   sequences and CRISPR, would be natural additions.
+
+---
+
+## Stage 9: Identification quiz and Lab Journal
+
+### What was built
+- **Identification Quiz** at the quiz terminal. Six questions per round:
+  - Five unlabelled slides, one per visible organism in random order, shown at a
+    magnification where a trained eye could recognise them. Sometimes the slide uses
+    dark-field instead of bright-field. The slide is pre-focused, but you can still change
+    lens, light and focus.
+  - Four answer choices. After answering, the correct name is revealed with how to recognise
+    the organism (shape, size, stain colour, arrangement).
+  - A final concept question: why does the bacteriophage T4 slide look empty?
+  - Your score at the end; the best score is saved.
+- **Lab Journal** (book button in the lab's top bar) with eight goals:
+  1. Open a specimen's 3D model
+  2. Inspect a cell structure
+  3. Bring a slide into sharp focus at 1000×
+  4. Try dark-field illumination
+  5. Watch a complete binary fission
+  6. Read three discoveries on the Discovery Wall
+  7. Score 5 or more in the identification quiz
+  8. Observe all six organisms
+  It also shows which organisms you've observed (tap one to open it), your best quiz
+  score, the discoveries read, and a reset button.
+- A **next-goal chip** in the lab shows what to do next and opens the journal.
+- Everything is saved in your browser (`localStorage`), so progress survives reloads but
+  stays on that device.
+
+### Important files
+| File | Role |
+|---|---|
+| `src/data/quiz.js` | Recognition clues, the concept question, building a round |
+| `src/data/objectives.js` | The eight journal goals and how each is checked |
+| `src/ui/microscope/QuizBox.jsx` | Question, answers and reveal |
+| `src/ui/Journal.jsx`, `src/ui/GoalChip.jsx` | Journal and next-goal chip |
+| `src/state/store.js` | Quiz flow, progress saving |
+
+### Limitations
+- Progress isn't shared between devices or browsers.
+- Quiz rounds always contain the same six questions, in a different order.

@@ -8,7 +8,7 @@ export default function SoundToggle() {
   return (
     <button
       type="button"
-      className="sound-toggle glass"
+      className="icon-pill sound-toggle glass"
       aria-pressed={!muted}
       aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
       title="Sounds are designed atmosphere. Microorganisms make no sound we could hear."

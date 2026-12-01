@@ -14,7 +14,7 @@ export const STATIONS = [
   { id: 'library', name: 'Microbe Library', navLabel: 'Library', action: 'Open library', detail: 'Profiles of all six organisms', stage: 5, ready: true },
   { id: 'incubator', name: 'Incubator', navLabel: 'Growth', action: 'Watch binary fission', detail: 'How E. coli divides', stage: 7, ready: true },
   { id: 'history', name: 'Discovery Wall', navLabel: 'History', action: 'Explore history', detail: 'Ten discoveries, 1665–1931', stage: 8, ready: true },
-  { id: 'quiz', name: 'Identification Quiz', navLabel: 'Quiz', action: 'Start quiz', detail: 'Identify organisms by sight', stage: 9, ready: false },
+  { id: 'quiz', name: 'Identification Quiz', navLabel: 'Quiz', action: 'Start quiz', detail: 'Name the organism on each slide', stage: 9, ready: true },
 ]
 
 export const STATIONS_BY_ID = Object.fromEntries(STATIONS.map((s) => [s.id, s]))

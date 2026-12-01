@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { SLIDES } from '../data/slides.js'
 import { whoosh } from '../audio/sound.js'
 import { seekFission } from '../scene/growth/fissionState.js'
+import { buildQuiz } from '../data/quiz.js'
 
 const SLIDE_ORGANISM = Object.fromEntries(SLIDES.map((s) => [s.id, s.organismId]))
 
@@ -24,7 +25,8 @@ function saveProgress(progress) {
     // Not saved; the app still works.
   }
 }
-const initialProgress = { observed: {}, history: {}, ...loadProgress() }
+const EMPTY_PROGRESS = { observed: {}, history: {}, flags: {}, quizBest: 0 }
+const initialProgress = { ...EMPTY_PROGRESS, ...loadProgress() }
 
 // Somewhere 12–40 µm above or below where the focus knob starts.
 const randomFocalPlane = () => (Math.random() < 0.5 ? -1 : 1) * (12 + Math.random() * 28)
@@ -87,6 +89,7 @@ export const useStore = create((set, get) => ({
     get().travel(() => {
       set({ world: 'specimen', specimenId: id, specimenReturn: from, selectedId: null, hoveredId: null, structureMode: false, structureId: null, nearStationId: null, panel: null })
       get().markObserved(id)
+      get().markProgress('model')
     })
   },
   specimenReturn: 'lab',
@@ -94,7 +97,9 @@ export const useStore = create((set, get) => ({
   // Back button: from the microscope to the lab, from a 3D model to wherever you came from.
   goBack: () => {
     const { world, specimenReturn } = get()
-    if (world === 'specimen' && specimenReturn === 'microscope') {
+    if (world === 'microscope' && get().quiz) {
+      get().goToStation('quiz')
+    } else if (world === 'specimen' && specimenReturn === 'microscope') {
       get().travel(() => set({ world: 'microscope', selectedId: null, hoveredId: null, pxPerMicron: 0 }))
     } else {
       get().goToStation({ microscope: 'microscope', growth: 'incubator' }[world] ?? 'specimen')
@@ -104,7 +109,7 @@ export const useStore = create((set, get) => ({
   // Return to the lab, standing in front of a station.
   goToStation: (stationId) =>
     get().travel(() =>
-      set({ world: 'lab', selectedId: null, hoveredId: null, pxPerMicron: 0, hasWalked: true, spawnRequest: { stationId, key: Date.now() } }),
+      set({ world: 'lab', quiz: null, selectedId: null, hoveredId: null, pxPerMicron: 0, hasWalked: true, spawnRequest: { stationId, key: Date.now() } }),
     ),
   spawnRequest: null,
 
@@ -122,6 +127,55 @@ export const useStore = create((set, get) => ({
     saveProgress(progress)
   },
 
+  // Record that a journal goal happened (see data/objectives.js).
+  markProgress: (flag) => {
+    if (get().progress.flags?.[flag]) return
+    const progress = { ...get().progress, flags: { ...get().progress.flags, [flag]: true } }
+    set({ progress })
+    saveProgress(progress)
+  },
+  resetProgress: () => {
+    set({ progress: { ...EMPTY_PROGRESS } })
+    saveProgress(EMPTY_PROGRESS)
+  },
+
+  // Identification quiz (Stage 9): unlabelled slides in the microscope.
+  quiz: null,
+  startQuiz: () =>
+    get().travel(() => {
+      set({ world: 'microscope', nearStationId: null, panel: null, quiz: { questions: buildQuiz(), index: 0, answers: [], revealed: false, done: false } })
+      get().showQuizQuestion()
+    }),
+  // Set the microscope up for the current question: focused, at a sensible magnification.
+  showQuizQuestion: () => {
+    const { quiz, microscope } = get()
+    const q = quiz.questions[quiz.index]
+    const focalPlane = randomFocalPlane()
+    set({ microscope: { ...microscope, objective: q.objective, dark: q.dark, zoom: 1, focalPlane, focus: focalPlane } })
+  },
+  answerQuiz: (choice) => {
+    const { quiz } = get()
+    if (quiz.revealed) return
+    const q = quiz.questions[quiz.index]
+    set({ quiz: { ...quiz, revealed: true, answers: [...quiz.answers, choice === q.correct] } })
+    if (q.organismId) get().markObserved(q.organismId)
+  },
+  nextQuizQuestion: () => {
+    const { quiz } = get()
+    if (quiz.index + 1 >= quiz.questions.length) {
+      const score = quiz.answers.filter(Boolean).length
+      set({ quiz: { ...quiz, done: true } })
+      if (score > (get().progress.quizBest ?? 0)) {
+        const progress = { ...get().progress, quizBest: score }
+        set({ progress })
+        saveProgress(progress)
+      }
+      return
+    }
+    set({ quiz: { ...quiz, index: quiz.index + 1, revealed: false } })
+    get().showQuizQuestion()
+  },
+
   markHistoryRead: (id) => {
     const history = get().progress.history ?? {}
     if (history[id]) return
@@ -134,7 +188,10 @@ export const useStore = create((set, get) => ({
   structureMode: false,
   structureId: null,
   setStructureMode: (on) => set({ structureMode: on, structureId: null, ...(on ? { selectedId: null, hasInteracted: true } : {}) }),
-  setStructure: (id) => set({ structureId: id }),
+  setStructure: (id) => {
+    set({ structureId: id })
+    if (id) get().markProgress('structure')
+  },
 
   // Lab: the station the player is standing close enough to use.
   nearStationId: null,

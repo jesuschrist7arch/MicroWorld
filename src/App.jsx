@@ -19,6 +19,9 @@ import StructurePanel from './ui/StructurePanel.jsx'
 import SpecimenToolbar from './ui/SpecimenToolbar.jsx'
 import FissionPanel from './ui/growth/FissionPanel.jsx'
 import HistoryPanel from './ui/HistoryPanel.jsx'
+import Journal from './ui/Journal.jsx'
+import GoalChip from './ui/GoalChip.jsx'
+import QuizBox from './ui/microscope/QuizBox.jsx'
 import LoadingScreen from './ui/LoadingScreen.jsx'
 import Fallback from './ui/Fallback.jsx'
 import ErrorBoundary from './ui/ErrorBoundary.jsx'
@@ -33,6 +36,7 @@ export default function App() {
   const [webgl] = useState(hasWebGL)
   const world = useStore((s) => s.world)
   const structureMode = useStore((s) => s.structureMode)
+  const inQuiz = useStore((s) => Boolean(s.quiz))
   const sceneReady = useStore((s) => s.sceneReady)
   const sceneFailed = useStore((s) => s.sceneFailed)
 
@@ -55,6 +59,7 @@ export default function App() {
         <>
           {touch && <Joystick />}
           <LabHint />
+          <GoalChip />
           <InteractPrompt />
         </>
       )}
@@ -75,12 +80,19 @@ export default function App() {
       {world === 'microscope' && (
         <>
           <EyepieceOverlay />
-          <MicroscopePanel />
+          {inQuiz ? (
+            <MicroscopePanel hideIdentity>
+              <QuizBox />
+            </MicroscopePanel>
+          ) : (
+            <MicroscopePanel />
+          )}
         </>
       )}
       <NavBar />
       <Library />
       <HistoryPanel />
+      <Journal />
       <Toast />
       <Fader />
       <SoundDirector />

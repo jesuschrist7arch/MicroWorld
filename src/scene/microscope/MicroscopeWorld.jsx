@@ -12,7 +12,8 @@ import { stage, resetStage } from './viewState.js'
 // see fieldShader.js. Drag to move the slide; scroll for fine focus.
 export default function MicroscopeWorld() {
   const gl = useThree((s) => s.gl)
-  const slideId = useStore((s) => s.microscope.slideId)
+  // In the quiz the slide comes from the current question.
+  const slideId = useStore((s) => (s.quiz ? s.quiz.questions[s.quiz.index].slideId : s.microscope.slideId))
   const mesh = useRef()
 
   const material = useMemo(
@@ -41,8 +42,9 @@ export default function MicroscopeWorld() {
   )
   useEffect(() => () => material.dispose(), [material])
 
-  // A new slide starts in the middle.
-  useEffect(resetStage, [slideId])
+  // A new slide (or quiz question) starts in the middle.
+  const questionIndex = useStore((s) => s.quiz?.index)
+  useEffect(resetStage, [slideId, questionIndex])
 
   // Drag moves the slide under the lens; the mouse wheel turns the fine focus knob.
   useEffect(() => {
@@ -84,7 +86,7 @@ export default function MicroscopeWorld() {
 
   useFrame(({ size, clock }, dt) => {
     const { microscope: m, quiz } = useStore.getState()
-    const slide = SLIDES_BY_ID[(quiz && quiz.slideId) || m.slideId]
+    const slide = SLIDES_BY_ID[quiz ? quiz.questions[quiz.index].slideId : m.slideId]
     const objective = OBJECTIVES[m.objective]
     const dpr = gl.getPixelRatio()
     const layout = eyepieceLayout(size.width, size.height)

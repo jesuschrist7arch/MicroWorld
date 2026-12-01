@@ -21,6 +21,7 @@ export default function InteractPrompt() {
     else if (station.id === 'library') store.openPanel('library')
     else if (station.id === 'incubator') store.enterGrowth()
     else if (station.id === 'history') store.openPanel('history')
+    else if (station.id === 'quiz') store.startQuiz()
   }
 
   useEffect(() => {

@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useStore } from '../../state/store.js'
 import { SLIDES, SLIDES_BY_ID } from '../../data/slides.js'
 import { OBJECTIVES, focusQuality } from '../../data/optics.js'
@@ -14,6 +15,17 @@ export default function MicroscopePanel({ hideIdentity = false, children }) {
   const objective = OBJECTIVES[m.objective]
   const quality = focusQuality(objective, m.focus - m.focalPlane)
   const focusLabel = quality > 0.85 ? 'Sharp' : quality > 0.4 ? 'Nearly there' : 'Out of focus'
+
+  // Journal goals: sharp focus at 1000× and trying dark-field. Only counted at the
+  // regular microscope, because the quiz focuses slides and picks the lighting for you.
+  const sharpAt1000 = quality > 0.85 && objective.magnification === 100 && !hideIdentity
+  useEffect(() => {
+    if (sharpAt1000) useStore.getState().markProgress('sharp1000')
+  }, [sharpAt1000])
+  const userDark = m.dark && !hideIdentity
+  useEffect(() => {
+    if (userDark) useStore.getState().markProgress('darkfield')
+  }, [userDark])
 
   const nudge = (amount) => setMicroscope({ focus: Math.max(-60, Math.min(60, +(m.focus + amount).toFixed(2))) })
 

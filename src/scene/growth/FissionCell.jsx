@@ -161,7 +161,10 @@ export default function FissionCell() {
 
   useFrame(({ clock }, dt) => {
     const { growth } = useStore.getState()
-    if (growth.playing && advanceFission(dt, growth.speed)) useStore.getState().setGrowth({ playing: false })
+    if (growth.playing && advanceFission(dt, growth.speed)) {
+      useStore.getState().setGrowth({ playing: false })
+      useStore.getState().markProgress('fission')
+    }
     const t = fission.t
     const time = clock.elapsedTime
     const { length, pinch, apart } = shapeAt(t)
