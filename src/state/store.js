@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { SLIDES } from '../data/slides.js'
 import { whoosh } from '../audio/sound.js'
+import { seekFission } from '../scene/growth/fissionState.js'
 
 const SLIDE_ORGANISM = Object.fromEntries(SLIDES.map((s) => [s.id, s.organismId]))
 
@@ -71,6 +72,15 @@ export const useStore = create((set, get) => ({
       get().markObserved(SLIDE_ORGANISM[get().microscope.slideId])
     }),
 
+  // Incubator: the binary fission animation.
+  growth: { playing: true, speed: 1 },
+  setGrowth: (patch) => set((s) => ({ growth: { ...s.growth, ...patch } })),
+  enterGrowth: () =>
+    get().travel(() => {
+      seekFission(0)
+      set({ world: 'growth', nearStationId: null, panel: null, growth: { ...get().growth, playing: true } })
+    }),
+
   // Open an organism's 3D model. Remembers where you came from for the Back button.
   enterSpecimen: (id) => {
     const from = get().world === 'microscope' ? 'microscope' : 'lab'
@@ -87,7 +97,7 @@ export const useStore = create((set, get) => ({
     if (world === 'specimen' && specimenReturn === 'microscope') {
       get().travel(() => set({ world: 'microscope', selectedId: null, hoveredId: null, pxPerMicron: 0 }))
     } else {
-      get().goToStation(world === 'microscope' ? 'microscope' : 'specimen')
+      get().goToStation({ microscope: 'microscope', growth: 'incubator' }[world] ?? 'specimen')
     }
   },
 

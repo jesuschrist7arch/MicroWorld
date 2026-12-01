@@ -365,3 +365,42 @@ The view isn't a picture. It's computed from real optics (`src/data/optics.js`):
 ### Limitations
 - Labels on the far side of the model stay visible instead of hiding behind it.
 - Some labels can overlap from certain angles; rotate the view to separate them.
+
+---
+
+## Stage 7: Growth and reproduction (binary fission)
+
+### What was built
+- The **incubator** now opens a growth chamber where an *E. coli* cell divides by binary fission.
+- **Five stages**, each explained as it happens:
+  1. **Cell growth:** the cell lengthens and fills with more ribosomes.
+  2. **DNA replication:** a second copy of the chromosome appears (glowing while it's
+     being copied) and the copies start to separate.
+  3. **Cell elongation:** the cell stretches to about twice its starting length, with the
+     chromosomes in opposite halves.
+  4. **Septum formation:** a glowing FtsZ "Z ring" appears at the middle, the cell pinches
+     inwards, and the septum grows across.
+  5. **Separation:** two identical daughter cells move apart.
+- **Controls:** play/pause, replay, 0.5× / 1× / 2× speed, a scrubber, and a stage list you can jump to.
+- A clock maps the animation onto a 20-minute division cycle (ideal lab conditions).
+- Notes say what's simplified: the stages overlap in real cells, and flagella are left out.
+
+### Important files
+| File | Role |
+|---|---|
+| `src/data/fission.js` | Stage timings, explanations and notes |
+| `src/scene/growth/FissionCell.jsx` | The dividing cell |
+| `src/scene/growth/fissionState.js` | Animation position, shared by the scene and the panel |
+| `src/ui/growth/FissionPanel.jsx` | Playback controls and explanations |
+
+### Concepts introduced
+- **Deforming geometry every frame:** the cell outline is a grid of vertices whose radius
+  is recalculated from a formula: a capsule with a pinch in the middle. It's rebuilt
+  60 times a second and cheap enough for phones.
+- **Timeline animation:** everything is a function of one number, `t` from 0 to 1.
+  Scrubbing, replaying and changing speed only change how `t` moves.
+
+### Limitations
+- One division cycle only; it doesn't continue into a growing population.
+- Chromosome segregation is shown as the two copies sliding apart; the real molecular
+  machinery is more complex.

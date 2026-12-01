@@ -9,6 +9,7 @@ export default function TopBar() {
     lab: 'Virtual microbiology lab',
     specimen: 'Magnified 3D model',
     microscope: 'Compound light microscope',
+    growth: 'Incubator · growth chamber',
   }[world]
 
   return (

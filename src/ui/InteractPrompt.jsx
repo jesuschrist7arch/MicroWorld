@@ -19,6 +19,7 @@ export default function InteractPrompt() {
     if (station.id === 'specimen') store.enterSpecimen(store.specimenId)
     else if (station.id === 'microscope') store.enterMicroscope()
     else if (station.id === 'library') store.openPanel('library')
+    else if (station.id === 'incubator') store.enterGrowth()
   }
 
   useEffect(() => {

@@ -13,11 +13,11 @@ const WIDE = 900 // px; matches the CSS breakpoint
 //   pinch / mouse wheel           -> zoom
 //   two-finger drag / right drag  -> pan
 // and smooth animated moves when we call setLookAt(..., true).
-export default function CameraRig() {
+export default function CameraRig({ inspect = false, fit = 1 }) {
   const controls = useRef()
   const firstMove = useRef(true)
   // Move in close when the profile card or the structure labels are open.
-  const inspecting = useStore((s) => Boolean(s.selectedId) || s.structureMode)
+  const inspecting = useStore((s) => inspect || Boolean(s.selectedId) || s.structureMode)
   const size = useThree((s) => s.size)
   const camera = useThree((s) => s.camera)
 
@@ -30,7 +30,7 @@ export default function CameraRig() {
 
     // Portrait screens see less sideways, so step back to keep the organism in frame.
     const aspect = size.width / size.height
-    offset.multiplyScalar(Math.max(1, (inspecting ? 1.1 : 0.75) / aspect))
+    offset.multiplyScalar(fit * Math.max(1, (inspecting ? 1.1 : 0.75) / aspect))
     const position = target.clone().add(offset)
     // Jump straight into place when the view opens; glide for every move after that.
     const animate = !firstMove.current
@@ -48,7 +48,7 @@ export default function CameraRig() {
       else oy = 0.2 * size.height * unitsPerPx // positive y raises the subject on screen
     }
     c.setFocalOffset(ox, oy, 0, animate)
-  }, [inspecting, size.width, size.height, camera])
+  }, [inspecting, fit, size.width, size.height, camera])
 
   return (
     <CameraControls

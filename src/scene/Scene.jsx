@@ -5,10 +5,12 @@ import { useStore } from '../state/store.js'
 import LabWorld from './lab/LabWorld.jsx'
 import SpecimenWorld from './specimen/SpecimenWorld.jsx'
 import MicroscopeWorld from './microscope/MicroscopeWorld.jsx'
+import GrowthWorld from './growth/GrowthWorld.jsx'
 import { player } from './lab/playerState.js'
+import { fission, seekFission } from './growth/fissionState.js'
 
 // Lets automated tests read the app's state. Harmless for visitors.
-window.__microworld = { store: useStore, player }
+window.__microworld = { store: useStore, player, fission, seekFission }
 
 // One WebGL canvas for the whole app. It shows one world at a time:
 // the walkable lab (metres) or the microscopic specimen view (micrometres).
@@ -46,6 +48,7 @@ export default function Scene() {
       {world === 'lab' && <LabWorld />}
       {world === 'specimen' && <SpecimenWorld />}
       {world === 'microscope' && <MicroscopeWorld />}
+      {world === 'growth' && <GrowthWorld />}
       <ReadySignal />
     </Canvas>
   )
