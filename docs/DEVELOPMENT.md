@@ -404,3 +404,44 @@ The view isn't a picture. It's computed from real optics (`src/data/optics.js`):
 - One division cycle only; it doesn't continue into a growing population.
 - Chromosome segregation is shown as the two copies sliding apart; the real molecular
   machinery is more complex.
+
+---
+
+## Stage 8: The Discovery Wall
+
+### What was built
+- The west wall now shows **ten timeline cards**, from Hooke's *Micrographia* (1665) to the
+  first electron microscope (1931).
+- **Explore history** opens a timeline panel. Each discovery covers what happened, why it
+  mattered, links to related organisms or slides in MicroWorld, and sources.
+  | Year | Who | Discovery |
+  |---|---|---|
+  | 1665 | Robert Hooke | *Micrographia*; named "cells" |
+  | 1676 | Antonie van Leeuwenhoek | First descriptions of microorganisms |
+  | 1857–1862 | Louis Pasteur | Fermentation by microbes; swan-neck flasks |
+  | 1876–1882 | Robert Koch | Anthrax and tuberculosis bacteria; Koch's postulates |
+  | 1884 | Hans Christian Gram | The Gram stain |
+  | 1885 | Theodor Escherich | Described *E. coli* |
+  | 1892–1898 | Ivanovsky and Beijerinck | Discovery of viruses |
+  | 1915–1917 | Twort and d'Hérelle | Bacteriophages |
+  | 1928 | Alexander Fleming | Penicillin |
+  | 1931 | Ruska and Knoll | The electron microscope |
+- Entries you've read are remembered.
+
+### Portraits
+This environment can't download images from Wikimedia Commons, so **no portraits are
+bundled yet**. Each entry shows the scientist's initials and says the portrait hasn't been
+added. Hooke's says that no authentic portrait of him survives. `public/portraits/README.md`
+explains how to add public-domain portraits with their credit and licence.
+
+### Important files
+| File | Role |
+|---|---|
+| `src/data/history.js` | Timeline content, sources, portrait slots |
+| `src/ui/HistoryPanel.jsx` | Timeline panel |
+| `src/scene/lab/stations/HistoryWall.jsx` | The wall in the lab |
+
+### Limitations
+- No portraits yet (see above).
+- The timeline stops in 1931. Later milestones, such as DNA's structure, the first genome
+  sequences and CRISPR, would be natural additions.

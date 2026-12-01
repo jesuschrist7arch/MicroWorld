@@ -24,7 +24,7 @@ function saveProgress(progress) {
     // Not saved; the app still works.
   }
 }
-const initialProgress = { observed: {}, ...loadProgress() }
+const initialProgress = { observed: {}, history: {}, ...loadProgress() }
 
 // Somewhere 12–40 µm above or below where the focus knob starts.
 const randomFocalPlane = () => (Math.random() < 0.5 ? -1 : 1) * (12 + Math.random() * 28)
@@ -118,6 +118,14 @@ export const useStore = create((set, get) => ({
   markObserved: (id) => {
     if (!id || get().progress.observed[id]) return
     const progress = { ...get().progress, observed: { ...get().progress.observed, [id]: true } }
+    set({ progress })
+    saveProgress(progress)
+  },
+
+  markHistoryRead: (id) => {
+    const history = get().progress.history ?? {}
+    if (history[id]) return
+    const progress = { ...get().progress, history: { ...history, [id]: true } }
     set({ progress })
     saveProgress(progress)
   },

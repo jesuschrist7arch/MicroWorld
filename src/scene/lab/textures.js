@@ -364,3 +364,59 @@ export const blobShadowTexture = () =>
     ctx.fillStyle = g
     ctx.fillRect(0, 0, w, w)
   })
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
+  const words = text.split(' ')
+  let line = ''
+  let lines = 0
+  for (let i = 0; i < words.length; i++) {
+    const test = line ? `${line} ${words[i]}` : words[i]
+    if (ctx.measureText(test).width > maxWidth && line) {
+      if (lines === maxLines - 1) {
+        ctx.fillText(`${line}…`, x, y + lines * lineHeight)
+        return
+      }
+      ctx.fillText(line, x, y + lines * lineHeight)
+      lines++
+      line = words[i]
+    } else line = test
+  }
+  ctx.fillText(line, x, y + lines * lineHeight)
+}
+
+/** One card on the Discovery Wall: year, initials, people and discovery. */
+export const historyCardTexture = (entry, initials) =>
+  canvasTexture(`history-card:${entry.id}`, 512, 350, (ctx, w, h) => {
+    ctx.fillStyle = '#0e1c20'
+    ctx.beginPath()
+    ctx.roundRect(4, 4, w - 8, h - 8, 18)
+    ctx.fill()
+    ctx.strokeStyle = 'rgba(242,195,122,0.55)'
+    ctx.lineWidth = 3
+    ctx.stroke()
+    // Initials in a portrait-style oval
+    ctx.save()
+    ctx.beginPath()
+    ctx.ellipse(86, 118, 56, 70, 0, 0, Math.PI * 2)
+    ctx.fillStyle = '#16282d'
+    ctx.fill()
+    ctx.strokeStyle = AMBER
+    ctx.lineWidth = 3
+    ctx.stroke()
+    ctx.fillStyle = AMBER
+    ctx.font = `italic 500 46px ${SERIF}`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(initials, 86, 120)
+    ctx.restore()
+    ctx.textBaseline = 'alphabetic'
+    ctx.fillStyle = AMBER
+    ctx.font = `700 44px ${UI}`
+    ctx.fillText(entry.year, 166, 78)
+    ctx.fillStyle = '#eef7f5'
+    ctx.font = `600 27px ${UI}`
+    wrapText(ctx, entry.people.join(' & '), 166, 122, w - 190, 32, 2)
+    ctx.fillStyle = '#9fb7b4'
+    ctx.font = `500 26px ${UI}`
+    wrapText(ctx, entry.title, 30, 238, w - 60, 34, 3)
+  })

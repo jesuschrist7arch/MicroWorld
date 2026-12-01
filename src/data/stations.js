@@ -13,7 +13,7 @@ export const STATIONS = [
   { id: 'microscope', name: 'Microscope', navLabel: 'Microscope', action: 'Use microscope', detail: 'Six slides · bright-field and dark-field', stage: 4, ready: true },
   { id: 'library', name: 'Microbe Library', navLabel: 'Library', action: 'Open library', detail: 'Profiles of all six organisms', stage: 5, ready: true },
   { id: 'incubator', name: 'Incubator', navLabel: 'Growth', action: 'Watch binary fission', detail: 'How E. coli divides', stage: 7, ready: true },
-  { id: 'history', name: 'Discovery Wall', navLabel: 'History', action: 'Explore history', detail: 'How microorganisms were discovered', stage: 8, ready: false },
+  { id: 'history', name: 'Discovery Wall', navLabel: 'History', action: 'Explore history', detail: 'Ten discoveries, 1665–1931', stage: 8, ready: true },
   { id: 'quiz', name: 'Identification Quiz', navLabel: 'Quiz', action: 'Start quiz', detail: 'Identify organisms by sight', stage: 9, ready: false },
 ]
 

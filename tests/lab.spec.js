@@ -16,7 +16,7 @@ test.describe('lab', () => {
       [2, 'microscope', 'Use microscope'],
       [3, 'library', 'Open library'],
       [4, 'incubator', 'Watch binary fission'],
-      [5, 'history', 'Stage 8'],
+      [5, 'history', 'Explore history'],
       [6, 'quiz', 'Stage 9'],
       [1, 'specimen', 'View specimen'],
     ]) {
@@ -29,10 +29,10 @@ test.describe('lab', () => {
 
   test('unbuilt stations explain when they open', async ({ page }) => {
     await openLab(page)
-    await page.locator('.nav-item:nth-child(5)').click()
+    await page.locator('.nav-item:nth-child(6)').click()
     await expect(page.locator('.prompt')).toBeVisible()
     await page.locator('.prompt-button').click()
-    await expect(page.locator('.toast')).toHaveText('Discovery Wall opens in Stage 8')
+    await expect(page.locator('.toast')).toHaveText('Identification Quiz opens in Stage 9')
     expect((await state(page)).world).toBe('lab')
   })
 

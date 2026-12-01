@@ -18,6 +18,7 @@ import SoundDirector from './ui/SoundDirector.jsx'
 import StructurePanel from './ui/StructurePanel.jsx'
 import SpecimenToolbar from './ui/SpecimenToolbar.jsx'
 import FissionPanel from './ui/growth/FissionPanel.jsx'
+import HistoryPanel from './ui/HistoryPanel.jsx'
 import LoadingScreen from './ui/LoadingScreen.jsx'
 import Fallback from './ui/Fallback.jsx'
 import ErrorBoundary from './ui/ErrorBoundary.jsx'
@@ -79,6 +80,7 @@ export default function App() {
       )}
       <NavBar />
       <Library />
+      <HistoryPanel />
       <Toast />
       <Fader />
       <SoundDirector />

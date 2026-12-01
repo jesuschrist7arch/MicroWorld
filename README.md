@@ -20,7 +20,7 @@ reproduce.
 | 5 | More organisms, info panels with references, library, sound | ✅ |
 | 6 | Structure inspection | ✅ |
 | 7 | Growth and reproduction (binary fission) | ✅ |
-| 8 | Discovery Wall: history of microbiology | ⏳ |
+| 8 | Discovery Wall: history of microbiology | ✅ |
 | 9 | Identification quiz and discovery journal | ⏳ |
 | 10 | Mobile optimisation and final testing | ⏳ |
 
