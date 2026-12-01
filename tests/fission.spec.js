@@ -3,7 +3,7 @@ import { openLab, state } from './helpers.js'
 
 const t = (page) => page.evaluate(() => window.__microworld.fission.t)
 
-test('incubator: binary fission plays, pauses, jumps to stages and replays', async ({ page }) => {
+test('incubator: binary fission plays, pauses, jumps to stages and replays', { tag: '@phone' }, async ({ page }) => {
   const errors = await openLab(page)
   await page.locator('.nav-item:nth-child(4)').click()
   await expect(page.locator('.prompt')).toContainText('Watch binary fission')

@@ -8,29 +8,31 @@ scene, and Vite bundles both for the browser.
 The screen has two layers:
 
 ```
-┌──────────────────────────────────────────┐
-│  HTML interface (React DOM)              │  nav, joystick, prompts, cards, scale bar
-│  ┌────────────────────────────────────┐  │
-│  │  3D canvas (React Three Fiber)     │  │  one world at a time:
-│  │    LabWorld       (1 unit = 1 m)   │  │   - the walkable laboratory
-│  │    SpecimenWorld  (1 unit = 1 µm)  │  │   - the microscopic view of one organism
-│  └────────────────────────────────────┘  │
-└──────────────────────────────────────────┘
-              ▲                ▲
-              └── shared store ┘   (zustand: src/state/store.js)
+┌──────────────────────────────────────────────┐
+│  HTML interface (React DOM)                  │  nav, joystick, panels, quiz, journal
+│  ┌────────────────────────────────────────┐  │
+│  │  3D canvas (React Three Fiber)         │  │  one world at a time:
+│  │    LabWorld        1 unit = 1 m        │  │   the walkable laboratory
+│  │    SpecimenWorld   1 unit ≈ 1 µm       │  │   one organism's magnified 3D model
+│  │    MicroscopeWorld (2D shader, in µm)  │  │   the view down the eyepiece
+│  │    GrowthWorld     1 unit = 1 µm       │  │   binary fission in the incubator
+│  └────────────────────────────────────────┘  │
+└──────────────────────────────────────────────┘
+          ▲                    ▲
+          └── shared store ────┘   (zustand: src/state/store.js)
 ```
 
-- **The 3D canvas** fills the screen. It shows one world at a time; `store.world`
-  decides which. Switching fades to black, swaps the world inside the same canvas, and
-  fades back in.
-- **The HTML interface** floats on top. Panels are normal HTML, so text stays sharp,
-  accessible and easy to style. They sit at the screen edges so they don't cover the scene.
-- **The shared store** connects the two. When the scientist walks up to a station, the 3D
-  code sets `nearStationId`; the prompt reads it and appears. Neither side needs to know
-  how the other works.
-- **Fast-changing values** (joystick position, player position) live in plain objects
-  (`src/input/controls.js`, `src/scene/lab/playerState.js`), not React state. They
-  change every frame, and nothing needs to re-render when they do.
+- **One canvas, one world at a time.** `store.world` picks the world. Switching fades to black,
+  swaps the contents of the same canvas and fades back in. Re-creating the WebGL canvas
+  would be slow and can fail on phones.
+- **The HTML interface** floats on top. Panels are normal HTML, so text stays sharp and
+  accessible. Panels sit at the side on wide screens and phones held sideways, and at the
+  bottom on phones held upright (`src/ui/microscope/layout.js` holds the shared rule).
+- **The shared store** connects the two layers: which world, nearby station, selection,
+  microscope settings, quiz, progress.
+- **Fast-changing values** (joystick, player position, slide position, animation time)
+  live in plain objects outside React, so nothing re-renders 60 times a second.
+- **Full-screen panels** (library, Discovery Wall, journal) are `store.panel`.
 
 ## Key libraries
 
@@ -47,34 +49,34 @@ The screen has two layers:
 
 ```
 src/
-  main.jsx              Starts React
-  App.jsx               Screen layout: canvas + interface + loading/fallback
-  state/store.js        Shared state (world, stations, selection, quality, scale)
-  input/controls.js     Joystick + keyboard input
-  data/                 Facts and settings, separate from code that draws things
-    stations.js         The six lab stations and the stage that opens each
-    organisms.js        Scientific information for each organism
+  main.jsx, App.jsx       Start-up; screen layout per world
+  state/store.js          Shared state, world switching, quiz flow, saved progress
+  input/controls.js       Joystick + keyboard input
+  audio/sound.js          Web Audio engine: ambiences, footsteps, organism soundscapes
+  data/                   Science and settings, separate from drawing code
+    organisms.js          Profiles and references for all six organisms
+    structures.js         Labelled structures for each organism
+    slides.js, optics.js  Microscope slides; objectives, field of view, resolution, blur
+    fission.js            Binary fission stages
+    history.js            Discovery Wall timeline
+    quiz.js, objectives.js  Quiz rounds; journal goals
+    stations.js           The six lab stations
+  organisms/              One procedural 3D model per organism
+    registry.js           Magnification and pose per model (3D side)
+    available.js          Which organisms have models (interface side, no 3D code)
+    anchors.js, layouts.js, parts.js  Label positions, shared layouts, highlighting
   scene/
-    Scene.jsx           The <Canvas>; switches worlds; performance monitor
-    lab/                The walkable lab (metres)
-      layout.js         Floor plan: room, station positions, collision boxes
-      LabWorld.jsx      Assembles the lab
-      Room.jsx          Walls, floor, ceiling, sign, door, benches, shelves
-      stations/         One component per station + floor markers + name plates
-      props/            Reusable furniture and glassware
-      Scientist.jsx     Character model
-      Player.jsx        Movement, walk animation, nearby-station detection
-      FollowCamera.jsx  Third-person camera
-      collision.js      Collision maths
-      textures.js       Signs and surfaces drawn with the canvas API
-      MergeStatic.jsx   Merges static meshes to reduce draw calls
-    specimen/           The microscopic view (micrometres), from Stages 1–2
-      SpecimenWorld.jsx, Specimens.jsx, CameraRig.jsx, ScaleTracker.jsx, ...
-    materials/rimGlow.js  Shared glowing-outline shader
-  organisms/            One procedural 3D model per organism
-  ui/                   HTML interface components
-  styles/global.css     Design tokens and layout (mobile first)
-tests/                  Browser tests (Playwright), run before every deploy
+    Scene.jsx             The canvas; picks the world; shared reflections; quality
+    SharedEnvironment.jsx Reflection map, created once
+    lab/                  The walkable lab: layout, room, stations, props, player, camera
+    specimen/             The 3D model view: camera, labels, scale
+    microscope/           Eyepiece shader and its world
+    growth/               Binary fission
+    materials/rimGlow.js  Glowing-outline shader
+  ui/                     HTML interface: panels, prompts, quiz, journal, library, history
+  styles/global.css       Design tokens and layout (phone first, side panels when wide)
+tests/                    Browser tests (Playwright), run before every deploy
+public/portraits/         Where public-domain portraits go (see README there)
 ```
 
 ## Decisions worth knowing
@@ -98,13 +100,18 @@ each model identical between visits.
 colourless under a light microscope without staining). Shapes and proportions are
 approximate. The interface says so wherever a model appears.
 
-**Performance on phones.**
+**Performance on phones.** Measured draw calls per frame: lab ~105, specimen views
+35–90, microscope 1, growth 9. GPU memory stays flat when moving between worlds.
 - The 3D code loads as a separate file after the page appears (`React.lazy`).
 - Furniture that never moves is merged into a few meshes (`MergeStatic`), cutting the
   lab's draw calls from ~240 to ~100.
 - Collisions use simple box maths instead of a physics engine (which would add ~1 MB).
 - Pixel density is capped at 2×, and drops to 1× if the frame rate falls
-  (`PerformanceMonitor`), along with fewer particles and background organisms.
+  (`PerformanceMonitor`), along with fewer particles, background organisms and cilia.
+  Users can also choose Low graphics in the Lab Journal.
+- The microscope is a single full-screen shader: one draw call however many cells are visible.
+- Static furniture is merged; repeated parts (ribosomes, cilia, ceiling lights) are instanced.
+- Shared geometry, materials and textures are cached and reused across visits.
 - No real-time shadows or post-processing. Soft shadow patches sit under furniture,
   and a cheap rim-glow shader gives organisms their "lit from within" look.
 - Repeated small parts (ribosomes) are drawn with one instanced mesh.
@@ -114,17 +121,6 @@ shows a readable message instead of a blank screen.
 
 ## Build stages
 
-| Stage | Delivers | Status |
-|---|---|---|
-| 1 | Foundation and visual environment | Done |
-| 2 | First interactive microorganism (*E. coli*) | Done |
-| 3 | Walkable MicroWorld laboratory, third-person character, stations | Done |
-| 4 | Microscope station: bright-field and dark-field, focus, objectives, slides | Next |
-| 5 | More organisms, full info panels with references, library, sound | Planned |
-| 6 | Tappable structure labels | Planned |
-| 7 | Binary fission animation | Planned |
-| 8 | Discovery Wall: history, scientists, portraits | Planned |
-| 9 | Identification quiz and discovery journal | Planned |
-| 10 | Mobile optimisation and final device testing | Planned |
+All ten stages are complete: see the [development log](DEVELOPMENT.md).
 
 Notes for each stage: [DEVELOPMENT.md](DEVELOPMENT.md).

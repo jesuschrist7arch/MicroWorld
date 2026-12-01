@@ -20,6 +20,8 @@
   --gutter: 16px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
   --nav-h: 64px;
 }
 
@@ -57,6 +59,7 @@ p {
 button {
   font: inherit;
   color: inherit;
+  touch-action: manipulation; /* no double-tap zoom delay on phones */
 }
 
 /* ---------- Layout ---------- */
@@ -101,8 +104,8 @@ button {
 .topbar {
   position: absolute;
   top: calc(var(--safe-top) + 14px);
-  left: var(--gutter);
-  right: var(--gutter);
+  left: calc(var(--gutter) + var(--safe-left));
+  right: calc(var(--gutter) + var(--safe-right));
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -143,6 +146,7 @@ button {
 }
 
 .brand-mark {
+  flex-shrink: 0;
   width: 28px;
   height: 14px;
   border-radius: 7px;
@@ -2051,5 +2055,69 @@ button {
 
   .journal {
     padding: 18px 28px 28px;
+  }
+}
+
+/* ---------- Phones held sideways: panels move to the side ---------- */
+@media (max-width: 899px) and (max-height: 500px) and (orientation: landscape) {
+  :root {
+    --nav-h: 50px;
+  }
+
+  .topbar {
+    top: calc(var(--safe-top) + 8px);
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .nav {
+    padding-left: calc(6px + var(--safe-left));
+    padding-right: calc(6px + var(--safe-right));
+  }
+
+  .nav-item {
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  .card,
+  .scope-panel {
+    left: auto;
+    right: calc(8px + var(--safe-right));
+    top: 58px;
+    bottom: calc(var(--nav-h) + var(--safe-bottom) + 8px);
+    width: min(360px, 46vw);
+    max-height: none;
+    border-radius: 16px;
+    align-content: start;
+  }
+
+  .app[data-world='microscope'] .scope-panel {
+    bottom: calc(var(--safe-bottom) + 8px);
+  }
+
+  .specimen-toolbar {
+    top: 58px;
+    right: auto;
+    left: calc(var(--gutter) + var(--safe-left));
+  }
+
+  .goal-chip {
+    top: 56px;
+    left: calc(var(--gutter) + var(--safe-left));
+  }
+
+  .lab-hint {
+    top: 52px;
+  }
+
+  .hint {
+    bottom: calc(var(--nav-h) + var(--safe-bottom) + 12px);
+  }
+
+  .toast {
+    top: 12px;
   }
 }

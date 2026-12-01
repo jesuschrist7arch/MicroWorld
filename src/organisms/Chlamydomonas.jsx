@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { LatheGeometry, MeshPhysicalMaterial, MeshStandardMaterial, SphereGeometry, Vector2 } from 'three'
+import { CylinderGeometry, LatheGeometry, MeshPhysicalMaterial, MeshStandardMaterial, SphereGeometry, Vector2 } from 'three'
 import { createRimGlowMaterial } from '../scene/materials/rimGlow.js'
 import { disposeAll, pulseParts } from './parts.js'
 
@@ -28,7 +28,18 @@ function chloroplastGeometry() {
 
 export default function Chlamydomonas({ detail = 'high', highlight = 0, glow = 1, focus = null, still = false, ...props }) {
   const high = detail === 'high'
-  const parts = useMemo(() => ({ sphere: new SphereGeometry(1, high ? 40 : 20, high ? 28 : 14), cup: chloroplastGeometry() }), [high])
+  const segments = high ? SEGMENTS : 4
+  const segLen = (SEG_LEN * SEGMENTS) / segments
+  const parts = useMemo(
+    () => ({
+      sphere: new SphereGeometry(1, high ? 40 : 20, high ? 28 : 14),
+      cup: chloroplastGeometry(),
+      // Shared by every flagellum segment, so the model creates them once.
+      segment: new CylinderGeometry(0.12, 0.13, SEG_LEN * 1.1, 6).translate(0, SEG_LEN / 2, 0),
+      joint: new SphereGeometry(0.13, 6, 5),
+    }),
+    [high],
+  )
   const mats = useMemo(
     () => ({
       wall: new MeshPhysicalMaterial({ color: '#cfeec0', roughness: 0.3, clearcoat: 0.8, transparent: true, opacity: high ? 0.2 : 0.35, depthWrite: false, emissive: '#8fdc7a', emissiveIntensity: 0.04 }),
@@ -54,7 +65,7 @@ export default function Chlamydomonas({ detail = 'high', highlight = 0, glow = 1
     }),
     [mats],
   )
-  useEffect(() => () => disposeAll(mats, [parts.sphere, parts.cup]), [mats, parts])
+  useEffect(() => () => disposeAll(mats, Object.values(parts)), [mats, parts])
 
   // Each flagellum is a chain of short segments; every segment is a child of the
   // one before, so bending each joint a little curls the whole flagellum.
@@ -62,8 +73,8 @@ export default function Chlamydomonas({ detail = 'high', highlight = 0, glow = 1
   const cell = useRef()
   // Find the segment groups once they exist (they're named "flagellum-side-k").
   useLayoutEffect(() => {
-    chains.current = [0, 1].map((side) => Array.from({ length: SEGMENTS }, (_, k) => cell.current.getObjectByName(`flagellum-${side}-${k}`)))
-  }, [])
+    chains.current = [0, 1].map((side) => Array.from({ length: segments }, (_, k) => cell.current.getObjectByName(`flagellum-${side}-${k}`)))
+  }, [segments])
   const vacuoles = useRef([])
   const rimRef = useRef()
 
@@ -90,17 +101,14 @@ export default function Chlamydomonas({ detail = 'high', highlight = 0, glow = 1
   })
 
   const flagellum = (side) => {
-    // Nested groups: segment k lives inside segment k-1.
+    // Nested groups: segment k lives inside segment k-1. Distant copies use
+    // fewer, longer segments without joint spheres.
     let node = null
-    for (let k = SEGMENTS - 1; k >= 0; k--) {
+    for (let k = segments - 1; k >= 0; k--) {
       node = (
-        <group key={k} name={`flagellum-${side}-${k}`} position-y={k === 0 ? 0 : SEG_LEN}>
-          <mesh position-y={SEG_LEN / 2} material={mats.flagella}>
-            <cylinderGeometry args={[0.12, 0.13, SEG_LEN * 1.1, 6]} />
-          </mesh>
-          <mesh material={mats.flagella}>
-            <sphereGeometry args={[0.13, 6, 5]} />
-          </mesh>
+        <group key={k} name={`flagellum-${side}-${k}`} position-y={k === 0 ? 0 : segLen}>
+          <mesh geometry={parts.segment} scale-y={segLen / SEG_LEN} material={mats.flagella} />
+          {high && <mesh geometry={parts.joint} material={mats.flagella} />}
           {node}
         </group>
       )

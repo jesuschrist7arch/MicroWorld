@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { CylinderGeometry, InstancedBufferAttribute, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, Quaternion, SphereGeometry, Vector3 } from 'three'
 import { createRimGlowMaterial } from '../scene/materials/rimGlow.js'
+import { useStore } from '../state/store.js'
 import { createRng } from './geometry.js'
 import { disposeAll, pulseParts } from './parts.js'
 
@@ -73,6 +74,7 @@ function ciliaMaterial() {
 
 export default function Paramecium({ detail = 'high', seed = 21, highlight = 0, glow = 1, focus = null, still = false, ...props }) {
   const high = detail === 'high'
+  const lowGpu = useStore((s) => s.quality === 'low')
   const parts = useMemo(() => {
     const rng = createRng(seed)
     const body = bodyGeometry(high ? 64 : 28)
@@ -87,7 +89,7 @@ export default function Paramecium({ detail = 'high', seed = 21, highlight = 0, 
       })
 
     const ciliaGeo = new CylinderGeometry(0.15, 0.28, 10, 3, 4).translate(0, 5, 0)
-    const cilia = high ? surface(900) : []
+    const cilia = high ? surface(lowGpu ? 450 : 900) : []
     ciliaGeo.setAttribute('aPhase', new InstancedBufferAttribute(new Float32Array(cilia.map(({ p }) => p.y * 0.06 + rng() * 0.3)), 1))
     const trichocysts = high ? surface(160) : []
 
@@ -99,7 +101,7 @@ export default function Paramecium({ detail = 'high', seed = 21, highlight = 0, 
       })),
     ]
     return { body, cilia, ciliaGeo, trichocysts, foodVacuoles, sphere: new SphereGeometry(1, 20, 14), rod: new CylinderGeometry(0.5, 0.5, 4, 4) }
-  }, [seed, high])
+  }, [seed, high, lowGpu])
 
   const mats = useMemo(
     () => ({

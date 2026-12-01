@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { openLab } from './helpers.js'
 
-test('structure labels: show, select, explain and hide', async ({ page }) => {
+test('structure labels: show, select, explain and hide', { tag: '@phone' }, async ({ page }) => {
   const errors = await openLab(page)
   await page.evaluate(() => window.__microworld.store.getState().enterSpecimen('ecoli'))
   await expect(page.locator('.toolbar-button')).toBeVisible()

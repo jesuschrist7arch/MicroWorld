@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
 import { useStore } from '../state/store.js'
@@ -6,6 +6,7 @@ import LabWorld from './lab/LabWorld.jsx'
 import SpecimenWorld from './specimen/SpecimenWorld.jsx'
 import MicroscopeWorld from './microscope/MicroscopeWorld.jsx'
 import GrowthWorld from './growth/GrowthWorld.jsx'
+import SharedEnvironment from './SharedEnvironment.jsx'
 import { player } from './lab/playerState.js'
 import { fission, seekFission } from './growth/fissionState.js'
 
@@ -21,7 +22,9 @@ export default function Scene() {
   const setQuality = useStore((s) => s.setQuality)
   const setSceneFailed = useStore((s) => s.setSceneFailed)
   const select = useStore((s) => s.select)
-  const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio || 1, 2))
+  const quality = useStore((s) => s.quality)
+  // Sharper on high-density screens, capped at 2×; 1× when quality is low.
+  const dpr = quality === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 2)
 
   return (
     <Canvas
@@ -40,11 +43,9 @@ export default function Scene() {
     >
       {/* Watches the frame rate and lowers quality if the device struggles. */}
       <PerformanceMonitor
-        onDecline={() => {
-          setDpr(1)
-          setQuality('low')
-        }}
+        onDecline={() => setQuality('low', { auto: true })}
       />
+      <SharedEnvironment />
       {world === 'lab' && <LabWorld />}
       {world === 'specimen' && <SpecimenWorld />}
       {world === 'microscope' && <MicroscopeWorld />}

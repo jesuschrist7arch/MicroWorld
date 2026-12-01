@@ -10,7 +10,7 @@ const ORGANISMS = [
   ['chlamydomonas', 'Chlamydomonas reinhardtii'],
 ]
 
-test('library: browse profiles and open a 3D model', async ({ page }) => {
+test('library: browse profiles and open a 3D model', { tag: '@phone' }, async ({ page }) => {
   const errors = await openLab(page)
   await page.locator('.nav-item:nth-child(3)').click()
   await expect(page.locator('.prompt')).toContainText('Open library')

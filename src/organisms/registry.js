@@ -20,7 +20,7 @@ export const MODELS = {
   t4: { Component: T4, scale: 9, rotation: [0.15, 0, 0.12], position: [0, 0.2, 0], hitRadius: 1.3, background: 10 },
   yeast: { Component: Yeast, scale: 0.36, rotation: [0, 0, 0.25], position: [0, -0.25, 0], hitRadius: 1.5, background: 7 },
   paramecium: { Component: Paramecium, scale: 0.016, rotation: [0.5, 0, -Math.PI / 2], hitRadius: 1.8, background: 4 },
-  chlamydomonas: { Component: Chlamydomonas, scale: 0.18, rotation: [0, 0, 0.2], position: [0, -0.3, 0], hitRadius: 1.2, background: 8 },
+  chlamydomonas: { Component: Chlamydomonas, scale: 0.18, rotation: [0, 0, 0.2], position: [0, -0.3, 0], hitRadius: 1.2, background: 5 },
 }
 
 // Camera when an organism is selected (scene units).

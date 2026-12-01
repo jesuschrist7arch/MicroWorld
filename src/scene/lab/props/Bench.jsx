@@ -1,17 +1,23 @@
-import { useMemo } from 'react'
 import { labMaterials } from '../materials.js'
 import { cabinetTexture, tiled } from '../textures.js'
 import BlobShadow from './BlobShadow.jsx'
+
+// One cabinet-front material per bench length, shared and reused.
+const fronts = new Map()
+function frontMaterial(length) {
+  if (!fronts.has(length)) {
+    const mat = labMaterials().cabinet.clone()
+    mat.map = tiled(cabinetTexture(), length / 1.2, 1)
+    fronts.set(length, mat)
+  }
+  return fronts.get(length)
+}
 
 // A lab bench: black resin worktop on light base cabinets.
 // Built along local X; the front faces +Z. `children` sit on the worktop.
 export default function Bench({ length = 2.4, depth = 0.75, height = 0.9, children, ...props }) {
   const m = labMaterials()
-  const front = useMemo(() => {
-    const mat = m.cabinet.clone()
-    mat.map = tiled(cabinetTexture(), length / 1.2, 1)
-    return mat
-  }, [length, m.cabinet])
+  const front = frontMaterial(length)
 
   const top = 0.04
   const plinth = 0.1

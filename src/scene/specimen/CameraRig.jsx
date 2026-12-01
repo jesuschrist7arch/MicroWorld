@@ -4,9 +4,8 @@ import { CameraControls } from '@react-three/drei'
 import { Vector3 } from 'three'
 import { useStore } from '../../state/store.js'
 import { OVERVIEW, SELECTED_VIEW } from './views.js'
+import { isSidePanel, sidePanelWidth } from '../../ui/microscope/layout.js'
 
-const CARD_SIDE_WIDTH = 384 // desktop side panel width + margin, in px (see .card in CSS)
-const WIDE = 900 // px; matches the CSS breakpoint
 
 // Camera movement. CameraControls gives us:
 //   one finger / left mouse drag  -> rotate
@@ -44,7 +43,7 @@ export default function CameraRig({ inspect = false, fit = 1 }) {
     if (inspecting) {
       const visibleHeight = 2 * offset.length() * Math.tan((camera.fov * Math.PI) / 360)
       const unitsPerPx = visibleHeight / size.height
-      if (size.width >= WIDE) ox = (CARD_SIDE_WIDTH / 2) * unitsPerPx
+      if (isSidePanel(size.width, size.height)) ox = (sidePanelWidth(size.width) / 2) * unitsPerPx
       else oy = 0.2 * size.height * unitsPerPx // positive y raises the subject on screen
     }
     c.setFocalOffset(ox, oy, 0, animate)

@@ -11,6 +11,8 @@ export default function Journal() {
   const progress = useStore((s) => s.progress)
   const resetProgress = useStore((s) => s.resetProgress)
   const enterSpecimen = useStore((s) => s.enterSpecimen)
+  const quality = useStore((s) => s.quality)
+  const setQuality = useStore((s) => s.setQuality)
   const [confirming, setConfirming] = useState(false)
   const closeRef = useRef()
   const open = panel?.type === 'journal'
@@ -88,6 +90,19 @@ export default function Journal() {
               </strong>
               <span>Discoveries read</span>
             </div>
+          </section>
+
+          <section>
+            <h3 className="journal-h">Graphics</h3>
+            <div className="segmented journal-quality" role="radiogroup" aria-label="Graphics quality">
+              <button type="button" role="radio" aria-checked={quality === 'high'} onClick={() => setQuality('high')}>
+                High
+              </button>
+              <button type="button" role="radio" aria-checked={quality === 'low'} onClick={() => setQuality('low')}>
+                Low (smoother on older phones)
+              </button>
+            </div>
+            <p className="group-note">MicroWorld switches to Low by itself if the frame rate drops.</p>
           </section>
 
           <section className="journal-reset">

@@ -28,7 +28,7 @@ export default function SAureus({ detail = 'high', seed = 3, highlight = 0, glow
       nucleoids,
       // The last cell is mid-division: a septum is forming across it.
       dividing: centres.length - 1,
-      cell: new SphereGeometry(R, high ? 40 : 18, high ? 28 : 12),
+      cell: new SphereGeometry(R, high ? 32 : 16, high ? 22 : 10),
       ribosomeGeo: new SphereGeometry(0.016, 6, 5),
     }
   }, [seed, high])

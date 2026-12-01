@@ -10,12 +10,9 @@ export default function SoundDirector() {
 
   useEffect(() => {
     const start = () => unlock()
-    window.addEventListener('pointerdown', start)
-    window.addEventListener('keydown', start)
-    return () => {
-      window.removeEventListener('pointerdown', start)
-      window.removeEventListener('keydown', start)
-    }
+    const events = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']
+    events.forEach((e) => window.addEventListener(e, start, { passive: true }))
+    return () => events.forEach((e) => window.removeEventListener(e, start))
   }, [])
 
   useEffect(() => {

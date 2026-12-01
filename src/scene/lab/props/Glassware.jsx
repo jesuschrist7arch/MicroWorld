@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { LatheGeometry, Vector2 } from 'three'
 import { labMaterials } from '../materials.js'
 
@@ -25,6 +25,13 @@ export function Flask({ scale = 1, liquid = '#5fe0cc', fill = 0.35, ...props }) 
     pts.push(new Vector2(0, h))
     return new LatheGeometry(pts, 24)
   }, [scale, fill])
+  useEffect(
+    () => () => {
+      glass.dispose()
+      liquidGeo.dispose()
+    },
+    [glass, liquidGeo],
+  )
   return (
     <group {...props}>
       <mesh geometry={liquidGeo}>

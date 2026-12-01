@@ -11,7 +11,7 @@ async function openMicroscope(page) {
   return errors
 }
 
-test('microscope: slides, objectives, illumination and focus', async ({ page }) => {
+test('microscope: slides, objectives, illumination and focus', { tag: '@phone' }, async ({ page }) => {
   const errors = await openMicroscope(page)
 
   // Objectives change the total magnification readout (objective × 10× eyepiece).

@@ -25,6 +25,14 @@ function saveProgress(progress) {
     // Not saved; the app still works.
   }
 }
+function readQuality() {
+  try {
+    return localStorage.getItem('microworld-quality') === 'low' ? 'low' : 'high'
+  } catch {
+    return 'high'
+  }
+}
+
 const EMPTY_PROGRESS = { observed: {}, history: {}, flags: {}, quizBest: 0 }
 const initialProgress = { ...EMPTY_PROGRESS, ...loadProgress() }
 
@@ -211,9 +219,19 @@ export const useStore = create((set, get) => ({
   setSceneReady: () => set({ sceneReady: true }),
   setSceneFailed: () => set({ sceneFailed: true }),
 
-  // 'high' or 'low'. Drops to 'low' if the device can't keep a smooth frame rate.
-  quality: 'high',
-  setQuality: (quality) => set({ quality }),
+  // 'high' or 'low'. Drops to 'low' automatically if the device can't keep a smooth
+  // frame rate. A choice made in the journal is remembered.
+  quality: readQuality(),
+  setQuality: (quality, { auto = false } = {}) => {
+    set({ quality })
+    if (!auto) {
+      try {
+        localStorage.setItem('microworld-quality', quality)
+      } catch {
+        // not remembered
+      }
+    }
+  },
 
   // How many screen pixels one micrometre covers right now (drives the scale bar).
   pxPerMicron: 0,

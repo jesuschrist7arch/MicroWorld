@@ -487,3 +487,46 @@ explains how to add public-domain portraits with their credit and licence.
 ### Limitations
 - Progress isn't shared between devices or browsers.
 - Quiz rounds always contain the same six questions, in a different order.
+
+---
+
+## Stage 10: Mobile optimisation and final testing
+
+### What was done
+- **Phones held sideways:** panels move to the side (as on desktop) and the bottom bar slims
+  down, so the eyepiece, the 3D models and the fission animation stay visible. The camera
+  framing and the microscope view use the same layout rule as the CSS.
+- **Notched screens:** the top bar and side panels respect the safe-area insets.
+- **Graphics setting** in the Lab Journal (High / Low), remembered. MicroWorld still switches to
+  Low automatically if the frame rate drops; Low halves *Paramecium*'s cilia and uses fewer
+  background organisms and particles.
+- **Sound on iPhone:** audio now starts from any of the gestures Safari accepts.
+- **No double-tap zoom** on buttons (`touch-action: manipulation`).
+- **Fewer draw calls:** *Chlamydomonas* went from 181 to about 86 (shared flagellum geometry,
+  simpler background copies).
+- **Memory leaks fixed:** the lab's tiled floor and wall textures, the scientist's coat, the
+  glassware and the reflection environment were being re-created on every visit. GPU memory
+  now stays flat however often you move between worlds (there's a test for it).
+
+### Performance (headless desktop browser)
+| World | Draw calls | Triangles |
+|---|---|---|
+| Lab | ~105 | ~78k |
+| Specimen views | 35–90 | 13k–130k |
+| Microscope | 1 | – |
+| Growth chamber | 9 | ~25k |
+
+Downloads (compressed): ~97 KB for the page and interface, ~300 KB for the 3D code.
+
+### Testing
+Over 40 automated browser tests run on every push, at desktop and iPhone sizes:
+lab movement, collisions, touch joystick and pinch, every station, the microscope controls,
+all six organisms and their tabs, structure labels, the fission controls, the Discovery Wall,
+a full quiz round with scoring, the journal, the sound toggle, the no-WebGL fallback,
+phone-sideways layout and GPU memory.
+
+### Limitations
+- **Not yet tested on a physical iPhone.** Everything was checked in emulated iPhone viewports.
+  Real-device frame rate, touch feel and audio need a check on your phone.
+- No historical portraits yet (see Stage 8).
+- Progress is saved per browser.

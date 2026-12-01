@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { openLab, state } from './helpers.js'
 
-test('quiz: a full round, scoring and the journal', async ({ page }) => {
+test('quiz: a full round, scoring and the journal', { tag: '@phone' }, async ({ page }) => {
   const errors = await openLab(page)
   await page.locator('.nav-item:nth-child(6)').click()
   await expect(page.locator('.prompt')).toContainText('Start quiz')

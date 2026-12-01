@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { openLab, state } from './helpers.js'
 
 test.describe('lab', () => {
-  test('loads into the lab without errors', async ({ page }) => {
+  test('loads into the lab without errors', { tag: '@phone' }, async ({ page }) => {
     const errors = await openLab(page)
     expect((await state(page)).world).toBe('lab')
     await expect(page.locator('.nav-item')).toHaveCount(6)
@@ -10,7 +10,7 @@ test.describe('lab', () => {
     expect(errors).toEqual([])
   })
 
-  test('quick travel reaches each station and shows its prompt', async ({ page }) => {
+  test('quick travel reaches each station and shows its prompt', { tag: '@phone' }, async ({ page }) => {
     await openLab(page)
     for (const [index, id, text] of [
       [2, 'microscope', 'Use microscope'],
@@ -35,7 +35,7 @@ test.describe('lab', () => {
     await expect(page.getByRole('dialog', { name: 'Lab Journal' })).toBeVisible()
   })
 
-  test('specimen station opens the E. coli view and returns to the lab', async ({ page }) => {
+  test('specimen station opens the E. coli view and returns to the lab', { tag: '@phone' }, async ({ page }) => {
     const errors = await openLab(page)
     await page.locator('.nav-item:nth-child(1)').click()
     await expect(page.locator('.prompt')).toBeVisible()
@@ -91,7 +91,7 @@ test.describe('desktop controls', () => {
 test.describe('touch controls', () => {
   test.skip(({ isMobile }) => !isMobile, 'touch only')
 
-  test('joystick walks the scientist; pinch zooms the camera', async ({ page, context }) => {
+  test('joystick walks the scientist; pinch zooms the camera', { tag: '@phone' }, async ({ page, context }) => {
     await openLab(page)
     await expect(page.locator('.joystick-zone')).toBeVisible()
     const cdp = await context.newCDPSession(page)

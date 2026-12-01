@@ -38,11 +38,17 @@ function canvasTexture(key, width, height, draw, { repeat = false } = {}) {
   return texture
 }
 
-/** Same image, different tiling: clones share the canvas but not the repeat. */
+/**
+ * Same image, different tiling: clones share the canvas but not the repeat.
+ * Cached, so walking back into the lab reuses them instead of uploading new copies.
+ */
 export function tiled(texture, rx, ry) {
+  const key = `${texture.uuid}:${rx}:${ry}`
+  if (cache.has(key)) return cache.get(key)
   const t = texture.clone()
   t.repeat.set(rx, ry)
   t.needsUpdate = true
+  cache.set(key, t)
   return t
 }
 

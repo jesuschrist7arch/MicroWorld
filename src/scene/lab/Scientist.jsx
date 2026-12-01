@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { LatheGeometry, MeshStandardMaterial, Vector2 } from 'three'
 
 // The player's scientist: about 1.75 m tall, built from simple shapes.
@@ -35,6 +35,13 @@ const coatOutline = [
 export default function Scientist({ rig }) {
   const mat = useMemo(() => materials(), [])
   const coat = useMemo(() => new LatheGeometry(coatOutline, 20), [])
+  useEffect(
+    () => () => {
+      coat.dispose()
+      Object.values(mat).forEach((m) => m.dispose())
+    },
+    [coat, mat],
+  )
 
   const set = (key) => (obj) => {
     if (rig) rig.current[key] = obj
