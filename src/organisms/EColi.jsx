@@ -4,6 +4,9 @@ import {
   BufferGeometry,
   CapsuleGeometry,
   Float32BufferAttribute,
+  LineBasicMaterial,
+  MeshPhysicalMaterial,
+  MeshStandardMaterial,
   Object3D,
   Quaternion,
   SphereGeometry,
@@ -12,6 +15,7 @@ import {
 } from 'three'
 import { createRimGlowMaterial } from '../scene/materials/rimGlow.js'
 import { createRng, helixCurve, sampleCapsuleSurface, sampleCapsuleVolume, tangledCurve } from './geometry.js'
+import { disposeAll, pulseParts } from './parts.js'
 
 import { ECOLI_SIZE } from './dimensions.js'
 
@@ -96,10 +100,48 @@ function buildGeometry({ seed, high }) {
  * @param highlight  0 = normal, higher = brighter outline (hover/selection)
  * @param glow       base outline brightness (dimmer for distant cells)
  */
-export default function EColi({ detail = 'high', seed = 7, highlight = 0, glow = 1, ...props }) {
+export default function EColi({ detail = 'high', seed = 7, highlight = 0, glow = 1, focus = null, ...props }) {
   const high = detail === 'high'
   const parts = useMemo(() => buildGeometry({ seed, high }), [seed, high])
-  const rimMaterial = useMemo(() => createRimGlowMaterial({ color: '#6fe6d2', intensity: glow }), [glow])
+  const mats = useMemo(
+    () => ({
+      nucleoid: new MeshStandardMaterial({ color: '#f3c47a', emissive: '#8a5512', emissiveIntensity: 0.7, roughness: 0.5 }),
+      ribosome: new MeshStandardMaterial({ color: '#d8669f', emissive: '#4a1030', emissiveIntensity: 0.6, roughness: 0.5 }),
+      cytoplasm: new MeshStandardMaterial({ color: '#2a7a70', emissive: '#5fe0cc', emissiveIntensity: 0, transparent: true, opacity: 0.12, depthWrite: false }),
+      membrane: new MeshStandardMaterial({ color: '#1f5f5a', emissive: '#0c2c2a', emissiveIntensity: 1, transparent: true, opacity: 0.45, depthWrite: false, roughness: 0.6 }),
+      fimbriae: new LineBasicMaterial({ color: '#a9e3d6', transparent: true, opacity: 0.35 }),
+      flagella: new MeshStandardMaterial({ color: '#b4d6e2', emissive: '#16323b', emissiveIntensity: 1, roughness: 0.5 }),
+      wall: new MeshStandardMaterial({ color: '#6fc0a8', emissive: '#2a6a5a', emissiveIntensity: 0.1, transparent: true, opacity: 0.12, depthWrite: false }),
+      // Lab-made colours: real bacteria are nearly colourless.
+      outerMembrane: new MeshPhysicalMaterial({
+        color: '#86d9c6',
+        emissive: '#5fe0cc',
+        emissiveIntensity: 0,
+        roughness: 0.25,
+        clearcoat: 1,
+        clearcoatRoughness: 0.15,
+        transparent: true,
+        opacity: high ? 0.26 : 0.22,
+        depthWrite: false,
+      }),
+      rim: createRimGlowMaterial({ color: '#6fe6d2', intensity: glow }),
+    }),
+    [high, glow],
+  )
+  // Materials grouped by the structure they belong to (for highlighting labels).
+  const partMaterials = useMemo(
+    () => ({
+      outerMembrane: [mats.outerMembrane],
+      cellWall: [mats.wall],
+      cellMembrane: [mats.membrane],
+      cytoplasm: [mats.cytoplasm],
+      ribosomes: [mats.ribosome],
+      nucleoid: [mats.nucleoid],
+      flagella: [mats.flagella],
+      fimbriae: [mats.fimbriae],
+    }),
+    [mats],
+  )
   const flagellumRefs = useRef([])
   const ribosomeRef = useRef()
   const rimRef = useRef()
@@ -122,12 +164,12 @@ export default function EColi({ detail = 'high', seed = 7, highlight = 0, glow =
     () => () => {
       Object.values(parts).forEach((p) => p?.dispose?.())
       parts.flagella.forEach((f) => f.geometry.dispose())
-      rimMaterial.dispose()
+      disposeAll(mats)
     },
-    [parts, rimMaterial],
+    [parts, mats],
   )
 
-  useFrame((_, dt) => {
+  useFrame(({ clock }, dt) => {
     // Spin each flagellum around its own axis. A rigid rotating helix looks
     // like a wave travelling along it, which is how flagella push the cell.
     flagellumRefs.current.forEach((mesh, i) => {
@@ -136,6 +178,7 @@ export default function EColi({ detail = 'high', seed = 7, highlight = 0, glow =
     // Ease the outline brightness towards its target.
     const u = rimRef.current.material.uniforms.uIntensity
     u.value += (glow * (1 + highlight) - u.value) * Math.min(dt * 6, 1)
+    pulseParts(partMaterials, focus, clock.elapsedTime)
   })
 
   return (
@@ -143,45 +186,28 @@ export default function EColi({ detail = 'high', seed = 7, highlight = 0, glow =
       {/* Internal structures (drawn first, opaque) */}
       {high && (
         <>
-          <mesh geometry={parts.nucleoid}>
-            <meshStandardMaterial color="#f3c47a" emissive="#8a5512" emissiveIntensity={0.7} roughness={0.5} />
-          </mesh>
-          <instancedMesh ref={ribosomeRef} args={[parts.ribosomeGeometry, undefined, parts.ribosomes.length]}>
-            <meshStandardMaterial color="#d8669f" emissive="#4a1030" emissiveIntensity={0.6} roughness={0.5} />
-          </instancedMesh>
-          <mesh geometry={parts.cytoplasm} renderOrder={1}>
-            <meshStandardMaterial color="#1f5f5a" emissive="#0c2c2a" transparent opacity={0.5} depthWrite={false} roughness={0.6} />
-          </mesh>
-          <lineSegments geometry={parts.fimbriae}>
-            <lineBasicMaterial color="#a9e3d6" transparent opacity={0.35} />
-          </lineSegments>
+          <mesh geometry={parts.nucleoid} material={mats.nucleoid} />
+          <instancedMesh ref={ribosomeRef} args={[parts.ribosomeGeometry, mats.ribosome, parts.ribosomes.length]} />
+          <mesh geometry={parts.cytoplasm} scale={0.97} material={mats.cytoplasm} renderOrder={1} />
+          <mesh geometry={parts.cytoplasm} material={mats.membrane} renderOrder={1} />
+          <lineSegments geometry={parts.fimbriae} material={mats.fimbriae} />
+          {/* Thin peptidoglycan wall just inside the outer membrane */}
+          <mesh geometry={parts.envelope} scale={0.965} material={mats.wall} renderOrder={2} />
         </>
       )}
 
       {/* Flagella */}
       {parts.flagella.map((f, i) => (
         <group key={i} position={f.position} quaternion={f.quaternion}>
-          <mesh ref={(m) => (flagellumRefs.current[i] = m)} geometry={f.geometry}>
-            <meshStandardMaterial color="#b4d6e2" emissive="#16323b" roughness={0.5} />
-          </mesh>
+          <mesh ref={(m) => (flagellumRefs.current[i] = m)} geometry={f.geometry} material={mats.flagella} />
         </group>
       ))}
 
-      {/* Cell envelope: glossy, translucent, so the inside shows through */}
-      <mesh geometry={parts.envelope} renderOrder={2}>
-        <meshPhysicalMaterial
-          color="#86d9c6"
-          roughness={0.25}
-          clearcoat={1}
-          clearcoatRoughness={0.15}
-          transparent
-          opacity={high ? 0.28 : 0.22}
-          depthWrite={false}
-        />
-      </mesh>
+      {/* Outer membrane: glossy, translucent, so the inside shows through */}
+      <mesh geometry={parts.envelope} material={mats.outerMembrane} renderOrder={2} />
 
       {/* Glowing outline */}
-      <mesh ref={rimRef} geometry={parts.envelope} material={rimMaterial} scale={1.015} renderOrder={3} />
+      <mesh ref={rimRef} geometry={parts.envelope} material={mats.rim} scale={1.015} renderOrder={3} />
     </group>
   )
 }

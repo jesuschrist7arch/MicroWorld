@@ -18,7 +18,8 @@ export default function Yeast({ detail = 'high', seed = 9, highlight = 0, glow =
     const mitochondria = []
     if (high) {
       for (let i = 0; i < 6; i++) {
-        const c = new Vector3((rng() - 0.5) * 2.6, (rng() - 0.5) * 3.2, (rng() - 0.5) * 2.6)
+        // The first one sits where its label points.
+        const c = i === 0 ? new Vector3(1.3, -0.4, 1.2) : new Vector3((rng() - 0.5) * 2.6, (rng() - 0.5) * 3.2, (rng() - 0.5) * 2.6)
         const d = new Vector3(rng() - 0.5, rng() - 0.5, rng() - 0.5).normalize()
         const n = new Vector3(rng() - 0.5, rng() - 0.5, rng() - 0.5).normalize().multiplyScalar(0.25)
         const curve = new CatmullRomCurve3([c.clone().addScaledVector(d, -0.55), c.clone().add(n), c.clone().addScaledVector(d, 0.55)])

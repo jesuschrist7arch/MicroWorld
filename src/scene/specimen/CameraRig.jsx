@@ -16,20 +16,21 @@ const WIDE = 900 // px; matches the CSS breakpoint
 export default function CameraRig() {
   const controls = useRef()
   const firstMove = useRef(true)
-  const selectedId = useStore((s) => s.selectedId)
+  // Move in close when the profile card or the structure labels are open.
+  const inspecting = useStore((s) => Boolean(s.selectedId) || s.structureMode)
   const size = useThree((s) => s.size)
   const camera = useThree((s) => s.camera)
 
   useEffect(() => {
     const c = controls.current
     if (!c) return
-    const view = selectedId ? SELECTED_VIEW : OVERVIEW
+    const view = inspecting ? SELECTED_VIEW : OVERVIEW
     const target = new Vector3(...view.target)
     const offset = new Vector3(...view.position).sub(target)
 
     // Portrait screens see less sideways, so step back to keep the organism in frame.
     const aspect = size.width / size.height
-    offset.multiplyScalar(Math.max(1, (selectedId ? 1.1 : 0.75) / aspect))
+    offset.multiplyScalar(Math.max(1, (inspecting ? 1.1 : 0.75) / aspect))
     const position = target.clone().add(offset)
     // Jump straight into place when the view opens; glide for every move after that.
     const animate = !firstMove.current
@@ -40,14 +41,14 @@ export default function CameraRig() {
     // to the left of the side panel on wide screens, above the bottom sheet on phones.
     let ox = 0
     let oy = 0
-    if (selectedId) {
+    if (inspecting) {
       const visibleHeight = 2 * offset.length() * Math.tan((camera.fov * Math.PI) / 360)
       const unitsPerPx = visibleHeight / size.height
       if (size.width >= WIDE) ox = (CARD_SIDE_WIDTH / 2) * unitsPerPx
       else oy = 0.2 * size.height * unitsPerPx // positive y raises the subject on screen
     }
     c.setFocalOffset(ox, oy, 0, animate)
-  }, [selectedId, size.width, size.height, camera])
+  }, [inspecting, size.width, size.height, camera])
 
   return (
     <CameraControls

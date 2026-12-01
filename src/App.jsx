@@ -15,6 +15,8 @@ import MicroscopePanel from './ui/microscope/MicroscopePanel.jsx'
 import EyepieceOverlay from './ui/microscope/EyepieceOverlay.jsx'
 import Library from './ui/Library.jsx'
 import SoundDirector from './ui/SoundDirector.jsx'
+import StructurePanel from './ui/StructurePanel.jsx'
+import SpecimenToolbar from './ui/SpecimenToolbar.jsx'
 import LoadingScreen from './ui/LoadingScreen.jsx'
 import Fallback from './ui/Fallback.jsx'
 import ErrorBoundary from './ui/ErrorBoundary.jsx'
@@ -28,6 +30,7 @@ const touch = typeof window !== 'undefined' && window.matchMedia('(pointer: coar
 export default function App() {
   const [webgl] = useState(hasWebGL)
   const world = useStore((s) => s.world)
+  const structureMode = useStore((s) => s.structureMode)
   const sceneReady = useStore((s) => s.sceneReady)
   const sceneFailed = useStore((s) => s.sceneFailed)
 
@@ -57,7 +60,8 @@ export default function App() {
         <>
           <ScaleBar />
           <Hint />
-          <SelectionCard />
+          <SpecimenToolbar />
+          {structureMode ? <StructurePanel /> : <SelectionCard />}
         </>
       )}
       {world === 'microscope' && (

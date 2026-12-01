@@ -2,32 +2,17 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { MeshPhysicalMaterial, MeshStandardMaterial, Object3D, SphereGeometry, TubeGeometry, Vector3 } from 'three'
 import { createRimGlowMaterial } from '../scene/materials/rimGlow.js'
-import { createRng, tangledCurve } from './geometry.js'
+import { tangledCurve } from './geometry.js'
+import { SAUREUS_R as R, saureusCluster } from './layouts.js'
 import { disposeAll, pulseParts } from './parts.js'
 
 // Staphylococcus aureus: a grape-like cluster of spherical cells (cocci),
 // each about 1 µm across. Sizes in µm.
-const R = 0.5
 
-function buildCluster(rng, count) {
-  // Grow a cluster: each new coccus touches one already placed, in a random direction.
-  const centres = [new Vector3()]
-  let guard = 0
-  while (centres.length < count && guard++ < 500) {
-    const from = centres[Math.floor(rng() * centres.length)]
-    const dir = new Vector3(rng() - 0.5, rng() - 0.5, rng() - 0.5).normalize()
-    const c = from.clone().addScaledVector(dir, R * 1.9)
-    if (centres.every((o) => o.distanceTo(c) > R * 1.8)) centres.push(c)
-  }
-  const middle = centres.reduce((a, c) => a.add(c), new Vector3()).divideScalar(centres.length)
-  return centres.map((c) => c.sub(middle))
-}
-
-export default function SAureus({ detail = 'high', seed = 3, highlight = 0, glow = 1, focus = null, ...props }) {
+export default function SAureus({ detail = 'high', seed = 3, highlight = 0, glow = 1, focus = null, still = false, ...props }) {
   const high = detail === 'high'
   const parts = useMemo(() => {
-    const rng = createRng(seed)
-    const centres = buildCluster(rng, high ? 9 : 5)
+    const { centres, rng } = saureusCluster(seed, high ? 9 : 5)
     const ribosomes = []
     if (high) {
       for (const c of centres)
@@ -83,7 +68,7 @@ export default function SAureus({ detail = 'high', seed = 3, highlight = 0, glow
   useFrame(({ clock }) => {
     const t = clock.elapsedTime
     // Non-motile: it only jiggles from being bumped by water molecules (Brownian motion).
-    group.current.position.set(Math.sin(t * 1.7) * 0.015, Math.cos(t * 1.3) * 0.015, Math.sin(t * 2.1) * 0.01)
+    if (!still) group.current.position.set(Math.sin(t * 1.7) * 0.015, Math.cos(t * 1.3) * 0.015, Math.sin(t * 2.1) * 0.01)
     const u = rimRef.current.material.uniforms.uIntensity
     u.value += (glow * (1 + highlight) - u.value) * 0.1
     pulseParts(partMaterials, focus, t)

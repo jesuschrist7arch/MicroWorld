@@ -4,6 +4,8 @@ import { Float } from '@react-three/drei'
 import { useStore } from '../../state/store.js'
 import { MODELS } from '../../organisms/registry.js'
 import { createRng } from '../../organisms/geometry.js'
+import { STRUCTURES, partOf } from '../../data/structures.js'
+import StructureLabels from './StructureLabels.jsx'
 
 // The organism on display, plus distant simplified copies for depth.
 export default function Specimens() {
@@ -22,21 +24,24 @@ export default function Specimens() {
 function InteractiveSpecimen({ id, entry }) {
   const selected = useStore((s) => s.selectedId === id)
   const hovered = useStore((s) => s.hoveredId === id)
-  const focus = useStore((s) => s.structureId)
+  const structureMode = useStore((s) => s.structureMode)
+  const focus = useStore((s) => partOf(STRUCTURES[id].find((st) => st.id === s.structureId)))
   const select = useStore((s) => s.select)
   const hover = useStore((s) => s.hover)
   const turntable = useRef()
   const { Component } = entry
 
   useFrame((_, dt) => {
-    if (!selected) turntable.current.rotation.y += dt * 0.12
+    // Turn slowly while idle; hold still while you read the profile or labels.
+    if (!selected && !structureMode) turntable.current.rotation.y += dt * 0.12
   })
 
   return (
     <Float speed={1.1} rotationIntensity={0.2} floatIntensity={0.3} floatingRange={[-0.06, 0.06]}>
       <group ref={turntable} rotation-y={-0.5}>
         <group position={entry.position ?? [0, 0, 0]} rotation={entry.rotation} scale={entry.scale}>
-          <Component detail="high" highlight={selected ? 1.1 : hovered ? 0.6 : 0} focus={focus} />
+          <Component detail="high" highlight={selected ? 1.1 : hovered ? 0.6 : 0} focus={focus} still={structureMode} />
+          {structureMode && <StructureLabels organismId={id} />}
         </group>
 
         {/* Invisible, slightly larger touch target, so small organisms are easy to tap. */}

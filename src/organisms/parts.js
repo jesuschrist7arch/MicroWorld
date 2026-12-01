@@ -9,6 +9,12 @@ export function pulseParts(partMaterials, focusId, time) {
   for (const id in partMaterials) {
     const boost = id === focusId ? 0.9 + 0.5 * Math.sin(time * 5) : 0
     for (const m of partMaterials[id]) {
+      if (m.emissive === undefined) {
+        // Materials without a glow (e.g. lines): brighten by making them more opaque.
+        if (m.userData.baseOpacity === undefined) m.userData.baseOpacity = m.opacity
+        m.opacity += (Math.min(1, m.userData.baseOpacity + boost * 0.5) - m.opacity) * 0.2
+        continue
+      }
       if (m.userData.baseEmissive === undefined) m.userData.baseEmissive = m.emissiveIntensity ?? 0
       const target = m.userData.baseEmissive + boost
       m.emissiveIntensity += (target - m.emissiveIntensity) * 0.2

@@ -75,7 +75,7 @@ export const useStore = create((set, get) => ({
   enterSpecimen: (id) => {
     const from = get().world === 'microscope' ? 'microscope' : 'lab'
     get().travel(() => {
-      set({ world: 'specimen', specimenId: id, specimenReturn: from, selectedId: null, hoveredId: null, structureId: null, nearStationId: null, panel: null })
+      set({ world: 'specimen', specimenId: id, specimenReturn: from, selectedId: null, hoveredId: null, structureMode: false, structureId: null, nearStationId: null, panel: null })
       get().markObserved(id)
     })
   },
@@ -112,8 +112,10 @@ export const useStore = create((set, get) => ({
     saveProgress(progress)
   },
 
-  // Specimen view: the structure label currently selected (Stage 6).
+  // Specimen view: structure labels (Stage 6). Showing them closes the profile card.
+  structureMode: false,
   structureId: null,
+  setStructureMode: (on) => set({ structureMode: on, structureId: null, ...(on ? { selectedId: null, hasInteracted: true } : {}) }),
   setStructure: (id) => set({ structureId: id }),
 
   // Lab: the station the player is standing close enough to use.
@@ -124,7 +126,7 @@ export const useStore = create((set, get) => ({
   // Specimen view: the organism the user tapped, and the one under the mouse.
   selectedId: null,
   hoveredId: null,
-  select: (id) => set({ selectedId: id, hasInteracted: true, ...(id ? {} : { structureId: null }) }),
+  select: (id) => set({ selectedId: id, hasInteracted: true, ...(id ? { structureMode: false, structureId: null } : {}) }),
   hover: (id) => set({ hoveredId: id }),
   hasInteracted: false,
 

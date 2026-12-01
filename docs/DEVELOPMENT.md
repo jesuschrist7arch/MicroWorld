@@ -326,3 +326,42 @@ The view isn't a picture. It's computed from real optics (`src/data/optics.js`):
 - Sounds are artistic; they're not recordings and don't represent real organism sounds.
 - Organelle sizes and numbers are simplified, as each model's notes say.
 - Not every profile statement links to a specific page in its reference.
+
+---
+
+## Stage 6: Structure inspection
+
+### What was built
+- A **Structures** button in the specimen view. It stops the model turning and pins a label
+  to each structure. The labels move with the model as you rotate and zoom.
+- Tap a label, or a name in the panel, to make that part of the model **glow and pulse**
+  and read what it does.
+- **Each organism has its own structures**, matching its real organisation:
+  | Organism | Structures |
+  |---|---|
+  | *E. coli* | Outer membrane, cell wall, cell membrane, cytoplasm, ribosomes, nucleoid, flagella, fimbriae |
+  | *S. aureus* | Capsule, cell wall, cell membrane, nucleoid, ribosomes, division septum |
+  | T4 | Head, DNA genome, neck and collar, contractile sheath, baseplate, tail fibres |
+  | Yeast | Cell wall, cell membrane, nucleus, vacuole, mitochondria, bud, bud scars |
+  | *Paramecium* | Pellicle, cilia, oral groove, food vacuoles, macronucleus, micronucleus, contractile vacuoles, trichocysts |
+  | *Chlamydomonas* | Cell wall, chloroplast, pyrenoid, eyespot, nucleus, contractile vacuoles, flagella |
+
+### Important files
+| File | Role |
+|---|---|
+| `src/data/structures.js` | Names and explanations |
+| `src/organisms/anchors.js` | Where each label points on its model |
+| `src/organisms/layouts.js` | Random layouts shared by a model and its labels (e.g. the *S. aureus* cluster) |
+| `src/organisms/parts.js` | `pulseParts`: makes the selected structure glow |
+| `src/scene/specimen/StructureLabels.jsx` | Labels pinned in 3D (drei's `<Html>`) |
+| `src/ui/StructurePanel.jsx`, `SpecimenToolbar.jsx` | The panel and its button |
+
+### Concepts introduced
+- **HTML in 3D space:** each label is ordinary HTML, positioned every frame by projecting a
+  3D point onto the screen. Text stays sharp and tappable at any zoom.
+- **Highlighting by material:** every model groups its materials by structure, so one
+  function can make any structure glow.
+
+### Limitations
+- Labels on the far side of the model stay visible instead of hiding behind it.
+- Some labels can overlap from certain angles; rotate the view to separate them.

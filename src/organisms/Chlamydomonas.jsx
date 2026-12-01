@@ -26,7 +26,7 @@ function chloroplastGeometry() {
   return new LatheGeometry(pts, 40)
 }
 
-export default function Chlamydomonas({ detail = 'high', highlight = 0, glow = 1, focus = null, ...props }) {
+export default function Chlamydomonas({ detail = 'high', highlight = 0, glow = 1, focus = null, still = false, ...props }) {
   const high = detail === 'high'
   const parts = useMemo(() => ({ sphere: new SphereGeometry(1, high ? 40 : 20, high ? 28 : 14), cup: chloroplastGeometry() }), [high])
   const mats = useMemo(
@@ -81,7 +81,8 @@ export default function Chlamydomonas({ detail = 'high', highlight = 0, glow = 1
         if (g) g.rotation.z = sign * (k === 0 ? base : bend)
       })
     })
-    cell.current.rotation.y += dt * 0.25
+    if (still) cell.current.rotation.y *= 0.9
+    else cell.current.rotation.y += dt * 0.25
     vacuoles.current.forEach((v, i) => v && v.scale.setScalar(0.25 + 0.25 * (0.5 + 0.5 * Math.sin(t * 1.4 + i * Math.PI))))
     const u = rimRef.current.material.uniforms.uIntensity
     u.value += (glow * (1 + highlight) - u.value) * 0.1

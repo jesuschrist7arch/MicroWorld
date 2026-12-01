@@ -1437,3 +1437,118 @@ button {
     max-width: 640px;
   }
 }
+
+/* ---------- Structure inspection ---------- */
+.specimen-toolbar {
+  position: absolute;
+  right: var(--gutter);
+  top: calc(var(--safe-top) + 72px);
+  z-index: 30; /* above the 3D labels */
+}
+
+.toolbar-button {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toolbar-button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: rgba(95, 224, 204, 0.5);
+}
+
+/* Labels pinned to the model. The wrapper ignores touches; the label itself takes them. */
+.structure-label {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transform: translate(-7px, -50%);
+  padding: 4px 9px 4px 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(160, 220, 215, 0.35);
+  background: rgba(6, 14, 18, 0.78);
+  color: var(--text);
+  font: 600 12px/1.2 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.structure-label[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: rgba(14, 52, 50, 0.92);
+  color: var(--accent);
+}
+
+.structure-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(95, 224, 204, 0.25);
+}
+
+.structure-panel {
+  gap: 10px;
+}
+
+.structure-title em {
+  font-family: var(--font-sci);
+  font-size: 22px;
+}
+
+.structure-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.structure-chips button {
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.structure-chips button[aria-checked='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.structure-detail {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(95, 224, 204, 0.06);
+  border: 1px solid rgba(95, 224, 204, 0.2);
+}
+
+.structure-detail h3 {
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.structure-detail p {
+  font-size: 14px;
+}
+
+@media (min-width: 900px) {
+  .specimen-toolbar {
+    top: 24px;
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}

@@ -18,7 +18,7 @@ reproduce.
 | 3 | Walkable MicroWorld lab with a third-person scientist | ✅ |
 | 4 | Microscope station (bright-field, dark-field, focus, objectives) | ✅ |
 | 5 | More organisms, info panels with references, library, sound | ✅ |
-| 6 | Structure inspection | ⏳ |
+| 6 | Structure inspection | ✅ |
 | 7 | Growth and reproduction (binary fission) | ⏳ |
 | 8 | Discovery Wall: history of microbiology | ⏳ |
 | 9 | Identification quiz and discovery journal | ⏳ |

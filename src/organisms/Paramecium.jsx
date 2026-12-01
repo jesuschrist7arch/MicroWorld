@@ -71,7 +71,7 @@ function ciliaMaterial() {
   return m
 }
 
-export default function Paramecium({ detail = 'high', seed = 21, highlight = 0, glow = 1, focus = null, ...props }) {
+export default function Paramecium({ detail = 'high', seed = 21, highlight = 0, glow = 1, focus = null, still = false, ...props }) {
   const high = detail === 'high'
   const parts = useMemo(() => {
     const rng = createRng(seed)
@@ -91,10 +91,13 @@ export default function Paramecium({ detail = 'high', seed = 21, highlight = 0, 
     ciliaGeo.setAttribute('aPhase', new InstancedBufferAttribute(new Float32Array(cilia.map(({ p }) => p.y * 0.06 + rng() * 0.3)), 1))
     const trichocysts = high ? surface(160) : []
 
-    const foodVacuoles = Array.from({ length: 7 }, () => ({
-      p: new Vector3((rng() - 0.5) * 24, (rng() - 0.5) * 140, (rng() - 0.5) * 16),
-      r: 4 + rng() * 3,
-    }))
+    const foodVacuoles = [
+      { p: new Vector3(6, -35, 4), r: 6 }, // the one the label points to
+      ...Array.from({ length: 6 }, () => ({
+        p: new Vector3((rng() - 0.5) * 24, (rng() - 0.5) * 140, (rng() - 0.5) * 16),
+        r: 4 + rng() * 3,
+      })),
+    ]
     return { body, cilia, ciliaGeo, trichocysts, foodVacuoles, sphere: new SphereGeometry(1, 20, 14), rod: new CylinderGeometry(0.5, 0.5, 4, 4) }
   }, [seed, high])
 
@@ -141,7 +144,8 @@ export default function Paramecium({ detail = 'high', seed = 21, highlight = 0, 
   useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime
     // Paramecia rotate around their long axis as they swim.
-    spin.current.rotation.y += dt * 0.35
+    if (still) spin.current.rotation.y *= 0.9
+    else spin.current.rotation.y += dt * 0.35
     if (ciliaRef.current) ciliaRef.current.material.userData.uniforms.uTime.value = t
     // The two contractile vacuoles fill and empty in turn.
     cv.current.forEach((g, i) => {

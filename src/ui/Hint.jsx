@@ -6,8 +6,9 @@ const touch = typeof window !== 'undefined' && window.matchMedia('(pointer: coar
 // The button gives keyboard and screen-reader users a way to select the specimen too.
 export default function Hint() {
   const hasInteracted = useStore((s) => s.hasInteracted)
+  const structureMode = useStore((s) => s.structureMode)
   const select = useStore((s) => s.select)
-  if (hasInteracted) return null
+  if (hasInteracted || structureMode) return null
 
   return (
     <div className="hint">
