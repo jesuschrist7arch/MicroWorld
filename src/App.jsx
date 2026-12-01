@@ -13,6 +13,8 @@ import LabHint from './ui/LabHint.jsx'
 import Fader from './ui/Fader.jsx'
 import MicroscopePanel from './ui/microscope/MicroscopePanel.jsx'
 import EyepieceOverlay from './ui/microscope/EyepieceOverlay.jsx'
+import Library from './ui/Library.jsx'
+import SoundDirector from './ui/SoundDirector.jsx'
 import LoadingScreen from './ui/LoadingScreen.jsx'
 import Fallback from './ui/Fallback.jsx'
 import ErrorBoundary from './ui/ErrorBoundary.jsx'
@@ -65,8 +67,10 @@ export default function App() {
         </>
       )}
       <NavBar />
+      <Library />
       <Toast />
       <Fader />
+      <SoundDirector />
       <LoadingScreen done={sceneReady} />
     </div>
   )

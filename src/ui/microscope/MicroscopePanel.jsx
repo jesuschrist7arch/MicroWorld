@@ -1,7 +1,7 @@
 import { useStore } from '../../state/store.js'
 import { SLIDES, SLIDES_BY_ID } from '../../data/slides.js'
 import { OBJECTIVES, focusQuality } from '../../data/optics.js'
-import { hasModel } from '../../organisms/registry.js'
+import { hasModel } from '../../organisms/available.js'
 
 // Microscope controls: slide tray, objective lenses, illumination, digital zoom
 // and focus. A side panel on wide screens, a bottom sheet on phones.

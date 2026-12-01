@@ -3,7 +3,7 @@ import { useThree } from '@react-three/fiber'
 import { CameraControls } from '@react-three/drei'
 import { Vector3 } from 'three'
 import { useStore } from '../../state/store.js'
-import { SPECIMEN_VIEWS } from './views.js'
+import { OVERVIEW, SELECTED_VIEW } from './views.js'
 
 const CARD_SIDE_WIDTH = 384 // desktop side panel width + margin, in px (see .card in CSS)
 const WIDE = 900 // px; matches the CSS breakpoint
@@ -23,7 +23,7 @@ export default function CameraRig() {
   useEffect(() => {
     const c = controls.current
     if (!c) return
-    const view = (selectedId && SPECIMEN_VIEWS[selectedId]) || SPECIMEN_VIEWS.overview
+    const view = selectedId ? SELECTED_VIEW : OVERVIEW
     const target = new Vector3(...view.target)
     const offset = new Vector3(...view.position).sub(target)
 

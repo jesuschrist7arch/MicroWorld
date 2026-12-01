@@ -11,7 +11,7 @@ export const STATIONS = [
     ready: true,
   },
   { id: 'microscope', name: 'Microscope', navLabel: 'Microscope', action: 'Use microscope', detail: 'Six slides · bright-field and dark-field', stage: 4, ready: true },
-  { id: 'library', name: 'Microbe Library', navLabel: 'Library', action: 'Open library', detail: 'Profiles of every organism', stage: 5, ready: false },
+  { id: 'library', name: 'Microbe Library', navLabel: 'Library', action: 'Open library', detail: 'Profiles of all six organisms', stage: 5, ready: true },
   { id: 'incubator', name: 'Incubator', navLabel: 'Growth', action: 'Open incubator', detail: 'Growth and reproduction', stage: 7, ready: false },
   { id: 'history', name: 'Discovery Wall', navLabel: 'History', action: 'Explore history', detail: 'How microorganisms were discovered', stage: 8, ready: false },
   { id: 'quiz', name: 'Identification Quiz', navLabel: 'Quiz', action: 'Start quiz', detail: 'Identify organisms by sight', stage: 9, ready: false },

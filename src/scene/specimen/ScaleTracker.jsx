@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Vector3 } from 'three'
 import { useStore } from '../../state/store.js'
+import { MODELS } from '../../organisms/registry.js'
 
 const target = new Vector3()
 
@@ -18,7 +19,8 @@ export default function ScaleTracker() {
     controls.getTarget(target)
     const distance = camera.position.distanceTo(target)
     const visibleHeight = 2 * distance * Math.tan((camera.fov * Math.PI) / 360)
-    const px = size.height / visibleHeight
+    // Pixels per scene unit, times scene units per µm (each organism is magnified differently).
+    const px = (size.height / visibleHeight) * MODELS[useStore.getState().specimenId].scale
 
     // Only update when it changes noticeably, so the interface isn't re-rendered every frame.
     const prev = useStore.getState().pxPerMicron

@@ -1,4 +1,5 @@
 import { useStore } from '../state/store.js'
+import SoundToggle from './SoundToggle.jsx'
 
 export default function TopBar() {
   const world = useStore((s) => s.world)
@@ -19,6 +20,8 @@ export default function TopBar() {
           <p className="brand-sub">{subtitle}</p>
         </div>
       </div>
+      <div className="topbar-actions">
+      <SoundToggle />
       {world !== 'lab' && (
         <button type="button" className="back-button glass" onClick={goBack}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -27,6 +30,7 @@ export default function TopBar() {
           {world === 'specimen' && specimenReturn === 'microscope' ? 'Back to microscope' : 'Back to lab'}
         </button>
       )}
+      </div>
     </header>
   )
 }

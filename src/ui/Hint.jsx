@@ -11,11 +11,12 @@ export default function Hint() {
 
   return (
     <div className="hint">
-      <button type="button" className="hint-button glass" onClick={() => select('ecoli')}>
+      <button type="button" className="hint-button glass" onClick={() => select(useStore.getState().specimenId)}>
         <span className="hint-pulse" aria-hidden="true" />
-        {touch ? 'Tap the bacterium to inspect it' : 'Click the bacterium to inspect it'}
+        {touch ? 'Tap the organism to read about it' : 'Click the organism to read about it'}
       </button>
       <p className="hint-sub">{touch ? 'Drag to rotate · Pinch to zoom' : 'Drag to rotate · Scroll to zoom · Right-drag to pan'}</p>
+      <p className="hint-sub">Sounds are designed atmosphere: microbes make no sound we could hear.</p>
     </div>
   )
 }

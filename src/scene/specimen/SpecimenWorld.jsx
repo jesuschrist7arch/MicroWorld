@@ -5,7 +5,7 @@ import MicroEnvironment from './MicroEnvironment.jsx'
 import Specimens from './Specimens.jsx'
 import CameraRig from './CameraRig.jsx'
 import ScaleTracker from './ScaleTracker.jsx'
-import { SPECIMEN_VIEWS } from './views.js'
+import { OVERVIEW } from './views.js'
 
 // The microscopic view from Stages 1–2, unchanged apart from living in its own
 // world now. 1 unit = 1 micrometre.
@@ -15,7 +15,7 @@ export default function SpecimenWorld() {
   // Set the camera up for this world before the first frame draws.
   useLayoutEffect(() => {
     const { camera } = get()
-    const { position, target } = SPECIMEN_VIEWS.overview
+    const { position, target } = OVERVIEW
     camera.fov = 40
     camera.near = 0.05
     camera.far = 120

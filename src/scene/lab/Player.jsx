@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import { Vector3 } from 'three'
 import { useStore } from '../../state/store.js'
 import { readMove } from '../../input/controls.js'
+import { footstep } from '../../audio/sound.js'
 import { COLLIDERS, STATION_LAYOUT } from './layout.js'
 import { dampAngle, resolveCircle } from './collision.js'
 import { placePlayer, player } from './playerState.js'
@@ -34,7 +35,8 @@ export default function Player() {
 
   useFrame(({ clock }, rawDt) => {
     const dt = Math.min(rawDt, 1 / 20) // avoid big jumps after a stutter
-    const { x, y, run } = readMove()
+    // No walking while a full-screen panel (e.g. the library) is open.
+    const { x, y, run } = useStore.getState().panel ? { x: 0, y: 0, run: false } : readMove()
     const amount = Math.min(1, Math.hypot(x, y))
 
     // Camera-relative directions: "forward" is into the screen.
@@ -66,7 +68,10 @@ export default function Player() {
     }
 
     // Walk cycle: legs and arms swing in opposite pairs; the body bobs twice per cycle.
+    const stepBefore = Math.floor(phase.current / Math.PI)
     phase.current += groundSpeed * dt * 5.2
+    // One footstep sound each time a foot comes down (twice per walk cycle).
+    if (groundSpeed > 0.4 && Math.floor(phase.current / Math.PI) !== stepBefore) footstep()
     const stride = Math.min(groundSpeed / WALK_SPEED, 1.3)
     const swing = Math.sin(phase.current) * 0.6 * stride
     const r = rig.current

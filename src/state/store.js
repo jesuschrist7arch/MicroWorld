@@ -1,6 +1,29 @@
 import { create } from 'zustand'
+import { SLIDES } from '../data/slides.js'
+import { whoosh } from '../audio/sound.js'
+
+const SLIDE_ORGANISM = Object.fromEntries(SLIDES.map((s) => [s.id, s.organismId]))
 
 const FADE_MS = 380
+const SAVE_KEY = 'microworld-progress-v1'
+
+// Progress is kept in this browser only (localStorage). It can be unavailable,
+// e.g. in private browsing, so every access is guarded.
+function loadProgress() {
+  try {
+    return JSON.parse(localStorage.getItem(SAVE_KEY)) ?? {}
+  } catch {
+    return {}
+  }
+}
+function saveProgress(progress) {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(progress))
+  } catch {
+    // Not saved; the app still works.
+  }
+}
+const initialProgress = { observed: {}, ...loadProgress() }
 
 // Somewhere 12–40 µm above or below where the focus knob starts.
 const randomFocalPlane = () => (Math.random() < 0.5 ? -1 : 1) * (12 + Math.random() * 28)
@@ -21,6 +44,7 @@ export const useStore = create((set, get) => ({
   travel: (change) => {
     if (get().fading) return
     set({ fading: true })
+    whoosh()
     setTimeout(() => {
       change()
       // Give the new world a moment to draw before fading back in.
@@ -32,23 +56,28 @@ export const useStore = create((set, get) => ({
   // random each time a slide is loaded, so the user has to focus it themselves.
   microscope: { slideId: 'ecoli-gram', objective: 0, dark: false, focus: 0, zoom: 1, focalPlane: 22 },
   setMicroscope: (patch) => set((s) => ({ microscope: { ...s.microscope, ...patch } })),
-  loadSlide: (slideId) =>
-    set((s) => ({ microscope: { ...s.microscope, slideId, focalPlane: randomFocalPlane() } })),
+  loadSlide: (slideId) => {
+    set((s) => ({ microscope: { ...s.microscope, slideId, focalPlane: randomFocalPlane() } }))
+    get().markObserved(SLIDE_ORGANISM[slideId])
+  },
   enterMicroscope: (slideId) =>
-    get().travel(() =>
+    get().travel(() => {
       set((s) => ({
         world: 'microscope',
         nearStationId: null,
+        panel: null,
         microscope: { ...s.microscope, slideId: slideId ?? s.microscope.slideId, focalPlane: randomFocalPlane() },
-      })),
-    ),
+      }))
+      get().markObserved(SLIDE_ORGANISM[get().microscope.slideId])
+    }),
 
   // Open an organism's 3D model. Remembers where you came from for the Back button.
   enterSpecimen: (id) => {
     const from = get().world === 'microscope' ? 'microscope' : 'lab'
-    get().travel(() =>
-      set({ world: 'specimen', specimenId: id, specimenReturn: from, selectedId: null, hoveredId: null, nearStationId: null }),
-    )
+    get().travel(() => {
+      set({ world: 'specimen', specimenId: id, specimenReturn: from, selectedId: null, hoveredId: null, structureId: null, nearStationId: null, panel: null })
+      get().markObserved(id)
+    })
   },
   specimenReturn: 'lab',
 
@@ -69,6 +98,24 @@ export const useStore = create((set, get) => ({
     ),
   spawnRequest: null,
 
+  // Full-screen panels over the lab: null or { type: 'library', organismId }.
+  panel: null,
+  openPanel: (type, data = {}) => set({ panel: { type, ...data } }),
+  closePanel: () => set({ panel: null }),
+
+  // Discoveries, saved on this device.
+  progress: initialProgress,
+  markObserved: (id) => {
+    if (!id || get().progress.observed[id]) return
+    const progress = { ...get().progress, observed: { ...get().progress.observed, [id]: true } }
+    set({ progress })
+    saveProgress(progress)
+  },
+
+  // Specimen view: the structure label currently selected (Stage 6).
+  structureId: null,
+  setStructure: (id) => set({ structureId: id }),
+
   // Lab: the station the player is standing close enough to use.
   nearStationId: null,
   setNearStation: (id) => set({ nearStationId: id }),
@@ -77,7 +124,7 @@ export const useStore = create((set, get) => ({
   // Specimen view: the organism the user tapped, and the one under the mouse.
   selectedId: null,
   hoveredId: null,
-  select: (id) => set({ selectedId: id, hasInteracted: true }),
+  select: (id) => set({ selectedId: id, hasInteracted: true, ...(id ? {} : { structureId: null }) }),
   hover: (id) => set({ hoveredId: id }),
   hasInteracted: false,
 

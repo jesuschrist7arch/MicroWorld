@@ -276,3 +276,53 @@ The view isn't a picture. It's computed from real optics (`src/data/optics.js`):
 - Cells are simplified 2D shapes, not photographs.
 - Dark-field is offered for every slide; in practice it's mostly used for live, unstained samples.
 - No light-intensity or condenser controls.
+
+---
+
+## Stage 5: More organisms, information panels, library and sound
+
+### What was built
+- **Five new organisms with procedural 3D models**, one or more per group:
+  | Group | Organism | Model highlights | Animation |
+  |---|---|---|---|
+  | Bacteria | *Staphylococcus aureus* | Grape-like cluster; wall, membrane, capsule, nucleoids, ribosomes; one cell mid-division | Brownian jiggle (it can't swim) |
+  | Viruses | Bacteriophage T4 | Elongated icosahedral head with DNA inside, collar, ridged contractile sheath, baseplate, six tail fibres | Tail fibres flex |
+  | Fungi | *Saccharomyces cerevisiae* | Budding cell; nucleus, vacuole, mitochondria, lipid droplets, bud scars | Bud grows |
+  | Protozoa | *Paramecium caudatum* | Slipper shape with oral groove; ~900 cilia; macro- and micronucleus; star-shaped contractile vacuoles; food vacuoles; trichocysts | Cilia beat in waves; vacuoles pulse in turn; body rotates |
+  | Algae | *Chlamydomonas reinhardtii* | Cup-shaped chloroplast, pyrenoid, eyespot, nucleus, contractile vacuoles | Two flagella beat in a breaststroke |
+- **Full profiles** in tabs: Overview (size, habitat, characteristics), Structure, Reproduction,
+  Facts, Classification and Sources. Statements simplified for learning carry a
+  **Simplified** badge; everything else is established science. Recently revised
+  classifications (*S. aureus*'s order, T4's family and species name) say so.
+- **Microbe Library** at the library terminal: every organism grouped by type, which ones
+  you've observed, and buttons to open the 3D model or the microscope slide.
+- **Sound**, synthesised live (no audio files): lab hum and incubator beeps, footsteps,
+  transition whooshes, and a soundscape for each organism. A speaker button mutes it,
+  and the choice is remembered. The app states that the sounds are designed atmosphere.
+- **Progress** (organisms observed) is saved in your browser.
+- The scale bar switches to nanometres for viruses; each organism is magnified by a
+  different amount, from ×9 (T4) down to ×0.016 (*Paramecium*).
+
+### Important files
+| File | Role |
+|---|---|
+| `src/data/organisms.js` | All scientific content and references |
+| `src/organisms/*.jsx` | One model per organism |
+| `src/organisms/registry.js` | How each model is magnified, posed and framed |
+| `src/organisms/available.js` | Which organisms have models (no 3D code, so the interface can use it) |
+| `src/ui/OrganismProfile.jsx` | The tabbed profile, shared by the card and the library |
+| `src/ui/Library.jsx` | The library panel |
+| `src/audio/sound.js` | The sound engine and every soundscape |
+
+### Concepts introduced
+- **GPU animation:** *Paramecium*'s cilia bend in a small addition to the vertex shader,
+  so 900 cilia animate for almost no CPU cost.
+- **Nested transforms:** each *Chlamydomonas* flagellum is a chain of segments, each attached
+  to the one before, so a small bend at every joint curls the whole flagellum.
+- **Web Audio synthesis:** oscillators and filtered noise, shaped by envelopes and slow
+  "LFO" wobbles, make every sound in the app.
+
+### Limitations
+- Sounds are artistic; they're not recordings and don't represent real organism sounds.
+- Organelle sizes and numbers are simplified, as each model's notes say.
+- Not every profile statement links to a specific page in its reference.
