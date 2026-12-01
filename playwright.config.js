@@ -6,9 +6,10 @@ const webgl = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--igno
 
 export default defineConfig({
   testDir: 'tests',
-  timeout: 60_000,
+  timeout: 90_000,
+  expect: { timeout: process.env.CI ? 15_000 : 5_000 }, // slower software rendering on GitHub
   fullyParallel: false,
-  workers: process.env.CI ? 2 : 1,
+  workers: 1, // two at once overloads GitHub's machines and makes transitions time out
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
